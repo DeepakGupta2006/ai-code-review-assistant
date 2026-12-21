@@ -1,0 +1,44 @@
+create table if not exists profiles (
+  id uuid primary key references auth.users on delete cascade,
+  name text, email text,
+  created_at timestamptz default now());
+
+create table if not exists projects (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references profiles on delete cascade,
+  project_name text not null, github_url text,
+  created_at timestamptz default now());
+
+create table if not exists reviews (
+  id uuid primary key default gen_random_uuid(),
+  project_id uuid not null references projects on delete cascade,
+  review_type text, language text, source_code text,
+  overall_score int, summary text, metrics jsonb, ai_extras jsonb,
+  created_at timestamptz default now());
+
+create table if not exists review_findings (
+  id uuid primary key default gen_random_uuid(),
+  review_id uuid not null references reviews on delete cascade,
+  source text, severity text, issue text, explanation text,
+  suggested_fix text, file_name text, line_number int);
+
+-- Row Level Security: with no policies, the public key can read nothing.
+-- The backend uses the secret key and filters by user itself.
+alter table profiles enable row level security;
+alter table projects enable row level security;
+alter table reviews enable row level security;
+alter table review_findings enable row level security;
+
+-- Create a profile row automatically on signup
+create or replace function public.handle_new_user()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  insert into public.profiles (id, name, email)
+  values (new.id, new.raw_user_meta_data ->> 'name', new.email);
+  return new;
+end; $$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute procedure public.handle_new_user();
