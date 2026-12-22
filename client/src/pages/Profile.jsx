@@ -30,30 +30,30 @@ export default function Profile() {
     setBusy(false)
   }
 
-  if (!profile) return <p className="text-slate-400">{message || 'Loading...'}</p>
+  if (!profile) return <p className="text-muted">{message || 'Loading...'}</p>
 
   return (
     <section className="max-w-sm">
       <h2 className="text-2xl font-bold">Profile</h2>
       <form onSubmit={save} className="mt-6 space-y-4">
-        <label className="block text-sm text-slate-300">
+        <label className="block text-sm text-muted">
           Name
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
             maxLength={60}
             required
-            className="mt-1 w-full rounded-md bg-slate-800 p-2 text-white"
+            className="mt-1 w-full rounded-md bg-raised p-2 text-ink"
           />
         </label>
-        <label className="block text-sm text-slate-300">
+        <label className="block text-sm text-muted">
           Email
-          <input value={profile.email} disabled className="mt-1 w-full rounded-md bg-slate-900 p-2 text-slate-500" />
+          <input value={profile.email} disabled className="mt-1 w-full rounded-md bg-surface p-2 text-muted/60" />
         </label>
-        <button disabled={busy} className="rounded-md bg-indigo-600 px-4 py-2 font-semibold disabled:opacity-50">
+        <button disabled={busy} className="rounded-md bg-brand text-on-brand hover:bg-brand-strong px-4 py-2 font-semibold disabled:opacity-50">
           {busy ? 'Saving...' : 'Save'}
         </button>
-        {message && <p className="text-sm text-amber-300">{message}</p>}
+        {message && <p className="text-sm text-accent">{message}</p>}
       </form>
     </section>
   )
