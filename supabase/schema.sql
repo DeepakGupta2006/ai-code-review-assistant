@@ -12,7 +12,7 @@ create table if not exists projects (
 create table if not exists reviews (
   id uuid primary key default gen_random_uuid(),
   project_id uuid not null references projects on delete cascade,
-  review_type text, language text, source_code text,
+  review_type text, language text, source_code text, file_name text,
   overall_score int, summary text, metrics jsonb, ai_extras jsonb,
   created_at timestamptz default now());
 
@@ -42,3 +42,6 @@ drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
   after insert on auth.users
   for each row execute procedure public.handle_new_user();
+
+-- Day 5: add file name to existing databases (safe to run more than once)
+alter table reviews add column if not exists file_name text;
