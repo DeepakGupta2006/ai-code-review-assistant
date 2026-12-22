@@ -20,5 +20,20 @@ app.get('/api/profile', requireAuth, async (req, res) => {
   res.json(data)
 })
 
+app.patch('/api/profile', requireAuth, async (req, res) => {
+  const name = typeof req.body.name === 'string' ? req.body.name.trim() : ''
+  if (name.length < 1 || name.length > 60) {
+    return res.status(400).json({ error: 'Name must be 1 to 60 characters' })
+  }
+  const { data, error } = await supabase
+    .from('profiles')
+    .update({ name })
+    .eq('id', req.user.id)
+    .select('name, email, created_at')
+    .single()
+  if (error) return res.status(500).json({ error: 'Could not save profile' })
+  res.json(data)
+})
+
 const port = process.env.PORT || 5000
 app.listen(port, () => console.log(`Server running on http://localhost:${port}`))
