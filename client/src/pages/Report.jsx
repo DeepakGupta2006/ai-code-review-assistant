@@ -5,7 +5,7 @@ export default function Report() {
   return (
     <section>
       <h2 className="text-2xl font-bold">Review report</h2>
-      <p className="mt-2 text-slate-400">Report {id} will be shown here from Day 7.</p>
+      <p className="mt-2 text-muted">Report {id} will be shown here from Day 7.</p>
     </section>
   )
 }
