@@ -3,6 +3,7 @@ import express from 'express'
 import cors from 'cors'
 import { supabase } from './lib/supabase.js'
 import { requireAuth } from './middleware/auth.js'
+import reviews from './routes/reviews.js'
 
 const app = express()
 app.use(cors())
@@ -33,6 +34,16 @@ app.patch('/api/profile', requireAuth, async (req, res) => {
     .single()
   if (error) return res.status(500).json({ error: 'Could not save profile' })
   res.json(data)
+})
+
+app.use('/api/reviews', requireAuth, reviews)
+
+// Catch-all error handler (bad JSON, body too large, unexpected errors)
+app.use((err, req, res, next) => {
+  if (err.type === 'entity.too.large') return res.status(413).json({ error: 'Request is too large' })
+  if (err.type === 'entity.parse.failed') return res.status(400).json({ error: 'Invalid request' })
+  console.error(err)
+  res.status(500).json({ error: 'Server error' })
 })
 
 const port = process.env.PORT || 5000
