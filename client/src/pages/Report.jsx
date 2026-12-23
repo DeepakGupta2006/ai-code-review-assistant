@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { api } from '../lib/api'
+import FindingList from '../components/FindingList'
 
 export default function Report() {
   const { id } = useParams()
@@ -36,7 +37,12 @@ export default function Report() {
         </div>
       )}
 
-      <p className="mt-4 text-sm text-muted">Saved code. The analysis results will appear here from Day 6.</p>
+      <h3 className="mt-6 text-lg font-semibold">Static analysis</h3>
+      <div className="mt-3">
+        <FindingList findings={review.findings} info={review.static} />
+      </div>
+
+      <h3 className="mt-8 text-lg font-semibold">Code</h3>
       <pre className="mt-2 overflow-auto rounded-md border border-line bg-surface p-4 text-sm">{review.code}</pre>
     </section>
   )
