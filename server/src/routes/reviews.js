@@ -4,8 +4,38 @@ import { z } from 'zod'
 import { reviewInput } from '../lib/schemas.js'
 import { validateFiles } from '../lib/files.js'
 import { handleUpload } from '../middleware/upload.js'
+import { analyze, RANK } from '../analysis/index.js'
 
 const router = Router()
+
+// Stage 1 of the review: run the static tools and save their findings.
+// If the analysis fails the review stays saved, and the report says so.
+async function runStaticAnalysis({ id, code, language, fileName = null }) {
+  try {
+    const result = await analyze({ code, language })
+    if (result.findings.length > 0) {
+      const rows = result.findings.map((f) => ({
+        review_id: id,
+        source: f.source,
+        severity: f.severity,
+        issue: f.issue,
+        explanation: f.explanation,
+        suggested_fix: f.suggested_fix,
+        file_name: fileName,
+        line_number: f.line_number,
+        rule: f.rule,
+        category: f.category,
+      }))
+      const { error } = await supabase.from('review_findings').insert(rows)
+      if (error) throw error
+    }
+    const { ran, skipped, total, truncated, bySeverity } = result
+    await supabase.from('reviews').update({ metrics: { static: { ran, skipped, total, truncated, bySeverity } } }).eq('id', id)
+  } catch (err) {
+    console.error('Static analysis failed:', err)
+    await supabase.from('reviews').update({ metrics: { static: { error: true } } }).eq('id', id)
+  }
+}
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 // Save pasted code as a new review
@@ -31,6 +61,7 @@ router.post('/', async (req, res) => {
     return res.status(500).json({ error: 'Could not save review' })
   }
 
+  await runStaticAnalysis({ id: review.id, code, language })
   res.status(201).json({ id: review.id })
 })
 
@@ -62,6 +93,11 @@ router.post('/upload', handleUpload, async (req, res) => {
     return res.status(500).json({ error: 'Could not save files' })
   }
 
+  for (let i = 0; i < reviews.length; i++) {
+    const f = result.files[i]
+    await runStaticAnalysis({ id: reviews[i].id, code: f.code, language: f.language, fileName: f.file_name })
+  }
+
   res.status(201).json({ id: reviews[0].id, ids: reviews.map((r) => r.id) })
 })
 
@@ -70,7 +106,7 @@ router.get('/:id', async (req, res) => {
   if (!UUID.test(req.params.id)) return res.status(404).json({ error: 'Review not found' })
   const { data, error } = await supabase
     .from('reviews')
-    .select('id, language, source_code, file_name, project_id, created_at, projects!inner(project_name, user_id)')
+    .select('id, language, source_code, file_name, project_id, created_at, metrics, projects!inner(project_name, user_id)')
     .eq('id', req.params.id)
     .eq('projects.user_id', req.user.id)
     .maybeSingle()
@@ -81,6 +117,13 @@ router.get('/:id', async (req, res) => {
     .select('id, file_name')
     .eq('project_id', data.project_id)
     .order('created_at')
+  const { data: findings } = await supabase
+    .from('review_findings')
+    .select('id, source, severity, issue, explanation, suggested_fix, file_name, line_number, rule, category')
+    .eq('review_id', data.id)
+  const sorted = (findings || []).sort(
+    (a, b) => RANK[a.severity] - RANK[b.severity] || (a.line_number ?? 0) - (b.line_number ?? 0),
+  )
   res.json({
     id: data.id,
     language: data.language,
@@ -89,6 +132,8 @@ router.get('/:id', async (req, res) => {
     created_at: data.created_at,
     project_name: data.projects.project_name,
     files: siblings || [],
+    static: data.metrics?.static || null,
+    findings: sorted,
   })
 })
 
