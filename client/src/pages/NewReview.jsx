@@ -128,7 +128,7 @@ export default function NewReview() {
         )}
 
         <button disabled={busy} className="rounded-md bg-brand text-on-brand hover:bg-brand-strong px-4 py-2 font-semibold disabled:opacity-50">
-          {busy ? 'Saving...' : 'Review code'}
+          {busy ? 'Analysing...' : 'Review code'}
         </button>
         {message && <p className="text-sm text-accent">{message}</p>}
       </form>
