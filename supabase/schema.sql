@@ -20,7 +20,8 @@ create table if not exists review_findings (
   id uuid primary key default gen_random_uuid(),
   review_id uuid not null references reviews on delete cascade,
   source text, severity text, issue text, explanation text,
-  suggested_fix text, file_name text, line_number int);
+  suggested_fix text, file_name text, line_number int,
+  rule text, category text);
 
 -- Row Level Security: with no policies, the public key can read nothing.
 -- The backend uses the secret key and filters by user itself.
@@ -45,3 +46,7 @@ create trigger on_auth_user_created
 
 -- Day 5: add file name to existing databases (safe to run more than once)
 alter table reviews add column if not exists file_name text;
+
+-- Day 6: extra columns for findings (safe to run more than once)
+alter table review_findings add column if not exists rule text;
+alter table review_findings add column if not exists category text;
