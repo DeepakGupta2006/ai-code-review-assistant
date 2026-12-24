@@ -5,12 +5,19 @@ export const CATEGORY_LABELS = {
   imports: 'Missing imports and undefined names',
   bug: 'Likely bugs',
   security: 'Security',
+  performance: 'Performance',
   unused: 'Unused code',
   duplicate: 'Duplicate code',
+  readability: 'Readability',
+  best_practice: 'Best practices',
   formatting: 'Formatting',
   style: 'Code style',
 }
 const CATEGORY_ORDER = Object.keys(CATEGORY_LABELS)
+
+export const SOURCE_LABELS = { ai: 'AI review', static: 'Static tools' }
+// Static findings come from eslint, prettier, pylint, bandit or jscpd; AI findings have source "ai"
+export const isAi = (f) => f.source === 'ai'
 
 export function countBy(findings, key) {
   const counts = {}
@@ -18,9 +25,12 @@ export function countBy(findings, key) {
   return counts
 }
 
-export function filterFindings(findings, { severity = 'all', category = 'all' }) {
+export function filterFindings(findings, { severity = 'all', category = 'all', source = 'all' }) {
   return findings.filter(
-    (f) => (severity === 'all' || f.severity === severity) && (category === 'all' || f.category === category),
+    (f) =>
+      (severity === 'all' || f.severity === severity) &&
+      (category === 'all' || f.category === category) &&
+      (source === 'all' || (source === 'ai' ? isAi(f) : !isAi(f))),
   )
 }
 
