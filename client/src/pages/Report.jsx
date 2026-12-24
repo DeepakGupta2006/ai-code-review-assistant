@@ -4,6 +4,7 @@ import { api } from '../lib/api'
 import { filterFindings } from '../lib/findings'
 import CodeViewer from '../components/CodeViewer'
 import FindingList from '../components/FindingList'
+import AiPanel from '../components/AiPanel'
 
 export default function Report() {
   const { id } = useParams()
@@ -44,16 +45,30 @@ export default function Report() {
   }
   if (!review || review.id !== id) return <p className="animate-pulse text-muted">Loading review...</p>
 
-  return <ReportView key={review.id} review={review} />
+  return <ReportView key={review.id} review={review} onChange={setReview} />
 }
 
-function ReportView({ review }) {
-  const [filters, setFilters] = useState({ severity: 'all', category: 'all', group: 'severity' })
+function ReportView({ review, onChange }) {
+  const [filters, setFilters] = useState({ severity: 'all', category: 'all', source: 'all', group: 'severity' })
+  const [aiRunning, setAiRunning] = useState(false)
+  const [aiError, setAiError] = useState(null)
   const [selectedId, setSelectedId] = useState(null)
 
   const visible = useMemo(() => filterFindings(review.findings, filters), [review.findings, filters])
   const selected = useMemo(() => review.findings.find((f) => f.id === selectedId) || null, [review.findings, selectedId])
   const info = review.static
+
+  async function runAi() {
+    setAiRunning(true)
+    setAiError(null)
+    try {
+      onChange(await api(`/api/reviews/${review.id}/ai`, { method: 'POST' }))
+    } catch (err) {
+      setAiError(err.message)
+    } finally {
+      setAiRunning(false)
+    }
+  }
 
   return (
     <section className="max-w-7xl">
@@ -84,13 +99,15 @@ function ReportView({ review }) {
         </div>
 
         <div>
-          <h3 className="mb-3 text-lg font-semibold">Static analysis</h3>
-          {!info && <p className="text-sm text-muted">This review was saved before analysis was added.</p>}
-          {info?.error && <p className="text-sm text-accent">The analysis could not finish. Your code is saved.</p>}
+          <AiPanel ai={review.ai} running={aiRunning} error={aiError} onRun={runAi} />
+
+          <h3 className="mb-3 text-lg font-semibold">Findings</h3>
+          {!info && <p className="mb-4 text-sm text-muted">This review was saved before static analysis was added.</p>}
+          {info?.error && <p className="mb-4 text-sm text-accent">The static analysis could not finish. Your code is saved.</p>}
           {info && !info.error && (
             <>
               <p className="mb-4 text-sm text-muted">
-                {info.total} findings · checked with {info.ran.join(', ')}
+                Static analysis: {info.total} findings · checked with {info.ran.join(', ')}
                 {info.truncated && ' · showing the 200 most serious'}
               </p>
               {info.skipped?.length > 0 && (
@@ -98,23 +115,26 @@ function ReportView({ review }) {
                   Skipped: {info.skipped.map((s) => `${s.tool} ${s.reason}`).join('; ')}.
                 </p>
               )}
-              {review.findings.length === 0 ? (
-                <p className="rounded-md border border-line bg-surface p-4 text-brand">
-                  No problems found by the static tools. Nice work!
-                </p>
-              ) : (
-                <div className="max-h-[70vh] overflow-auto pr-1">
-                  <FindingList
-                    all={review.findings}
-                    visible={visible}
-                    filters={filters}
-                    setFilters={setFilters}
-                    selectedId={selectedId}
-                    onSelect={setSelectedId}
-                  />
-                </div>
-              )}
             </>
+          )}
+          {review.findings.length === 0 ? (
+            info &&
+            !info.error && (
+              <p className="rounded-md border border-line bg-surface p-4 text-brand">
+                No problems found by the static tools. Nice work!
+              </p>
+            )
+          ) : (
+            <div className="max-h-[70vh] overflow-auto pr-1">
+              <FindingList
+                all={review.findings}
+                visible={visible}
+                filters={filters}
+                setFilters={setFilters}
+                selectedId={selectedId}
+                onSelect={setSelectedId}
+              />
+            </div>
           )}
         </div>
       </div>
