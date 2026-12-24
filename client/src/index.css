@@ -25,3 +25,14 @@ select:focus,
 textarea:focus {
   outline: 2px solid var(--color-brand);
 }
+
+/* Report page: coloured bars next to the lines that have findings */
+.mk {
+  width: 4px !important;
+  margin-left: 6px;
+  border-radius: 2px;
+}
+.mk-high { background: var(--color-danger); }
+.mk-medium { background: var(--color-accent); }
+.mk-low { background: var(--color-muted); }
+.mk-selected-line { background: rgba(53, 208, 186, 0.18); }
