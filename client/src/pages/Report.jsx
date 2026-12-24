@@ -1,22 +1,62 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { api } from '../lib/api'
+import { filterFindings } from '../lib/findings'
+import CodeViewer from '../components/CodeViewer'
 import FindingList from '../components/FindingList'
 
 export default function Report() {
   const { id } = useParams()
   const [review, setReview] = useState(null)
-  const [error, setError] = useState('')
+  const [error, setError] = useState(null)
+  const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
-    api(`/api/reviews/${id}`).then(setReview).catch((err) => setError(err.message))
-  }, [id])
+    let cancelled = false
+    api(`/api/reviews/${id}`)
+      .then((r) => !cancelled && setReview(r))
+      .catch((err) => !cancelled && setError({ id, message: err.message }))
+    return () => {
+      cancelled = true
+    }
+  }, [id, attempt])
 
-  if (error) return <p className="text-accent">{error}</p>
-  if (!review || review.id !== id) return <p className="text-muted">Loading...</p>
+  function retry() {
+    setError(null)
+    setReview(null)
+    setAttempt((a) => a + 1)
+  }
+
+  if (error?.id === id) {
+    return (
+      <section>
+        <p className="text-accent">{error.message}</p>
+        <div className="mt-4 flex gap-3">
+          <button onClick={retry} className="rounded-md bg-brand px-4 py-2 font-semibold text-on-brand hover:bg-brand-strong">
+            Try again
+          </button>
+          <Link to="/" className="rounded-md px-4 py-2 text-muted hover:bg-raised">
+            Back to dashboard
+          </Link>
+        </div>
+      </section>
+    )
+  }
+  if (!review || review.id !== id) return <p className="animate-pulse text-muted">Loading review...</p>
+
+  return <ReportView key={review.id} review={review} />
+}
+
+function ReportView({ review }) {
+  const [filters, setFilters] = useState({ severity: 'all', category: 'all', group: 'severity' })
+  const [selectedId, setSelectedId] = useState(null)
+
+  const visible = useMemo(() => filterFindings(review.findings, filters), [review.findings, filters])
+  const selected = useMemo(() => review.findings.find((f) => f.id === selectedId) || null, [review.findings, selectedId])
+  const info = review.static
 
   return (
-    <section className="max-w-4xl">
+    <section className="max-w-7xl">
       <h2 className="text-2xl font-bold">{review.project_name}</h2>
       <p className="mt-1 text-sm text-muted">
         {review.file_name ? `${review.file_name} · ` : ''}
@@ -37,13 +77,47 @@ export default function Report() {
         </div>
       )}
 
-      <h3 className="mt-6 text-lg font-semibold">Static analysis</h3>
-      <div className="mt-3">
-        <FindingList findings={review.findings} info={review.static} />
-      </div>
+      <div className="mt-6 grid gap-6 lg:grid-cols-2">
+        <div>
+          <h3 className="mb-3 text-lg font-semibold">Code</h3>
+          <CodeViewer code={review.code} language={review.language} findings={visible} selected={selected} />
+        </div>
 
-      <h3 className="mt-8 text-lg font-semibold">Code</h3>
-      <pre className="mt-2 overflow-auto rounded-md border border-line bg-surface p-4 text-sm">{review.code}</pre>
+        <div>
+          <h3 className="mb-3 text-lg font-semibold">Static analysis</h3>
+          {!info && <p className="text-sm text-muted">This review was saved before analysis was added.</p>}
+          {info?.error && <p className="text-sm text-accent">The analysis could not finish. Your code is saved.</p>}
+          {info && !info.error && (
+            <>
+              <p className="mb-4 text-sm text-muted">
+                {info.total} findings · checked with {info.ran.join(', ')}
+                {info.truncated && ' · showing the 200 most serious'}
+              </p>
+              {info.skipped?.length > 0 && (
+                <p className="mb-4 text-sm text-accent">
+                  Skipped: {info.skipped.map((s) => `${s.tool} ${s.reason}`).join('; ')}.
+                </p>
+              )}
+              {review.findings.length === 0 ? (
+                <p className="rounded-md border border-line bg-surface p-4 text-brand">
+                  No problems found by the static tools. Nice work!
+                </p>
+              ) : (
+                <div className="max-h-[70vh] overflow-auto pr-1">
+                  <FindingList
+                    all={review.findings}
+                    visible={visible}
+                    filters={filters}
+                    setFilters={setFilters}
+                    selectedId={selectedId}
+                    onSelect={setSelectedId}
+                  />
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      </div>
     </section>
   )
 }
