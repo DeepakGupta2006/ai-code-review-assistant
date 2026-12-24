@@ -5,6 +5,8 @@ import { reviewInput } from '../lib/schemas.js'
 import { validateFiles } from '../lib/files.js'
 import { handleUpload } from '../middleware/upload.js'
 import { analyze, RANK } from '../analysis/index.js'
+import { runAiReview } from '../ai/review.js'
+import { AiError, statusFor } from '../ai/errors.js'
 
 const router = Router()
 
@@ -101,17 +103,16 @@ router.post('/upload', handleUpload, async (req, res) => {
   res.status(201).json({ id: reviews[0].id, ids: reviews.map((r) => r.id) })
 })
 
-// Read one review (only if it belongs to the logged-in user)
-router.get('/:id', async (req, res) => {
-  if (!UUID.test(req.params.id)) return res.status(404).json({ error: 'Review not found' })
+// Load one review, only if it belongs to this user. Returns null if not found.
+async function loadReview(id, userId) {
   const { data, error } = await supabase
     .from('reviews')
-    .select('id, language, source_code, file_name, project_id, created_at, metrics, projects!inner(project_name, user_id)')
-    .eq('id', req.params.id)
-    .eq('projects.user_id', req.user.id)
+    .select('id, language, source_code, file_name, project_id, created_at, metrics, summary, ai_extras, projects!inner(project_name, user_id)')
+    .eq('id', id)
+    .eq('projects.user_id', userId)
     .maybeSingle()
-  if (error) return res.status(500).json({ error: 'Could not load review' })
-  if (!data) return res.status(404).json({ error: 'Review not found' })
+  if (error) throw error
+  if (!data) return null
   const { data: siblings } = await supabase
     .from('reviews')
     .select('id, file_name')
@@ -124,7 +125,8 @@ router.get('/:id', async (req, res) => {
   const sorted = (findings || []).sort(
     (a, b) => RANK[a.severity] - RANK[b.severity] || (a.line_number ?? 0) - (b.line_number ?? 0),
   )
-  res.json({
+  const ai = data.ai_extras?.status ? { ...data.ai_extras, summary: data.summary } : null
+  return {
     id: data.id,
     language: data.language,
     code: data.source_code,
@@ -133,8 +135,98 @@ router.get('/:id', async (req, res) => {
     project_name: data.projects.project_name,
     files: siblings || [],
     static: data.metrics?.static || null,
+    ai,
     findings: sorted,
-  })
+  }
+}
+
+// Read one review (only if it belongs to the logged-in user)
+router.get('/:id', async (req, res) => {
+  if (!UUID.test(req.params.id)) return res.status(404).json({ error: 'Review not found' })
+  try {
+    const review = await loadReview(req.params.id, req.user.id)
+    if (!review) return res.status(404).json({ error: 'Review not found' })
+    res.json(review)
+  } catch (err) {
+    console.error('Load review failed:', err)
+    res.status(500).json({ error: 'Could not load review' })
+  }
+})
+
+// Stage 2: run the AI review for one saved review.
+// One AI review per user at a time, so nobody can use up the free quota by accident.
+const running = new Set()
+
+router.post('/:id/ai', async (req, res) => {
+  const { id } = req.params
+  if (!UUID.test(id)) return res.status(404).json({ error: 'Review not found' })
+  if (running.has(req.user.id)) {
+    return res.status(429).json({ error: 'An AI review is already running. Please wait for it to finish.' })
+  }
+  running.add(req.user.id)
+  try {
+    const review = await loadReview(id, req.user.id)
+    if (!review) return res.status(404).json({ error: 'Review not found' })
+
+    const staticFindings = review.findings.filter((f) => f.source !== 'ai')
+    const oldAiIds = review.findings.filter((f) => f.source === 'ai').map((f) => f.id)
+
+    let result
+    try {
+      result = await runAiReview({ code: review.code, language: review.language, staticFindings })
+    } catch (err) {
+      if (!(err instanceof AiError)) throw err
+      // Keep an earlier good AI result. Only record the failure when there is nothing to lose.
+      if (review.ai?.status !== 'done') {
+        await supabase
+          .from('reviews')
+          .update({ ai_extras: { status: 'failed', error: err.message, ran_at: new Date().toISOString() } })
+          .eq('id', id)
+      }
+      return res.status(statusFor(err)).json({ error: err.message })
+    }
+
+    // Save the new findings first, then remove the old AI ones
+    if (result.findings.length > 0) {
+      const rows = result.findings.map((f) => ({
+        review_id: id,
+        source: 'ai',
+        severity: f.severity,
+        issue: f.issue,
+        explanation: f.explanation,
+        suggested_fix: f.suggested_fix,
+        file_name: review.file_name,
+        line_number: f.line_number,
+        rule: null,
+        category: f.category,
+      }))
+      const { error } = await supabase.from('review_findings').insert(rows)
+      if (error) throw error
+    }
+    if (oldAiIds.length > 0) await supabase.from('review_findings').delete().in('id', oldAiIds)
+
+    const { error: updateError } = await supabase
+      .from('reviews')
+      .update({
+        summary: result.summary,
+        ai_extras: {
+          status: 'done',
+          model: result.model,
+          ran_at: new Date().toISOString(),
+          strengths: result.strengths,
+          improvements: result.improvements,
+        },
+      })
+      .eq('id', id)
+    if (updateError) throw updateError
+
+    res.json(await loadReview(id, req.user.id))
+  } catch (err) {
+    console.error('AI review failed:', err)
+    res.status(500).json({ error: 'Could not save the AI review' })
+  } finally {
+    running.delete(req.user.id)
+  }
 })
 
 export default router
