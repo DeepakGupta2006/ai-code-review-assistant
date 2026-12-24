@@ -1,4 +1,4 @@
-import { CATEGORY_LABELS, SEVERITIES, countBy, groupFindings } from '../lib/findings'
+import { CATEGORY_LABELS, SEVERITIES, countBy, groupFindings, isAi } from '../lib/findings'
 
 const STYLE = {
   critical: { badge: 'bg-danger text-on-brand', border: 'border-danger' },
@@ -16,7 +16,8 @@ export default function FindingList({ all, visible, filters, setFilters, selecte
   const byCategory = countBy(all, 'category')
   const groups = groupFindings(visible, filters.group)
   const set = (patch) => setFilters({ ...filters, ...patch })
-  const filtered = filters.severity !== 'all' || filters.category !== 'all'
+  const filtered = filters.severity !== 'all' || filters.category !== 'all' || filters.source !== 'all'
+  const aiCount = all.filter(isAi).length
 
   return (
     <div className="space-y-4">
@@ -56,12 +57,26 @@ export default function FindingList({ all, visible, filters, setFilters, selecte
             Category
           </button>
         </span>
+        {aiCount > 0 && aiCount < all.length && (
+          <span>
+            Source{' '}
+            <button type="button" onClick={() => set({ source: 'all' })} className={chip(filters.source === 'all')}>
+              All
+            </button>{' '}
+            <button type="button" onClick={() => set({ source: 'static' })} className={chip(filters.source === 'static')}>
+              Static {all.length - aiCount}
+            </button>{' '}
+            <button type="button" onClick={() => set({ source: 'ai' })} className={chip(filters.source === 'ai')}>
+              AI {aiCount}
+            </button>
+          </span>
+        )}
       </div>
 
       {visible.length === 0 && filtered && (
         <p className="text-sm text-muted">
           No findings match these filters.{' '}
-          <button type="button" onClick={() => set({ severity: 'all', category: 'all' })} className="text-brand underline">
+          <button type="button" onClick={() => set({ severity: 'all', category: 'all', source: 'all' })} className="text-brand underline">
             Clear filters
           </button>
         </p>
@@ -88,8 +103,9 @@ export default function FindingList({ all, visible, filters, setFilters, selecte
                     <div className="flex flex-wrap items-center gap-2 text-xs">
                       <span className={`rounded px-2 py-0.5 font-semibold uppercase ${style.badge}`}>{f.severity}</span>
                       {f.line_number && <span className="text-muted">line {f.line_number}</span>}
+                      {isAi(f) && <span className="rounded bg-brand/20 px-2 py-0.5 font-semibold text-brand">AI</span>}
                       <span className="text-muted">
-                        {f.category} · {f.source} · {f.rule}
+                        {[CATEGORY_LABELS[f.category] || f.category, isAi(f) ? null : f.source, f.rule].filter(Boolean).join(' · ')}
                       </span>
                     </div>
                     <p className="mt-2 font-medium">{f.issue}</p>
