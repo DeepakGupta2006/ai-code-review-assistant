@@ -6,6 +6,7 @@ export const CATEGORY_LABELS = {
   bug: 'Likely bugs',
   security: 'Security',
   performance: 'Performance',
+  complexity: 'Complexity and code smells',
   unused: 'Unused code',
   duplicate: 'Duplicate code',
   readability: 'Readability',
@@ -15,8 +16,8 @@ export const CATEGORY_LABELS = {
 }
 const CATEGORY_ORDER = Object.keys(CATEGORY_LABELS)
 
-export const SOURCE_LABELS = { ai: 'AI review', static: 'Static tools' }
-// Static findings come from eslint, prettier, pylint, bandit or jscpd; AI findings have source "ai"
+export const SOURCE_LABELS = { ai: 'AI review', static: 'Tools' }
+// Tool findings come from eslint, prettier, pylint, bandit, jscpd or the metrics step; AI findings have source "ai"
 export const isAi = (f) => f.source === 'ai'
 
 export function countBy(findings, key) {
