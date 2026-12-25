@@ -5,6 +5,7 @@ import { filterFindings } from '../lib/findings'
 import CodeViewer from '../components/CodeViewer'
 import FindingList from '../components/FindingList'
 import AiPanel from '../components/AiPanel'
+import QualityPanel from '../components/QualityPanel'
 
 export default function Report() {
   const { id } = useParams()
@@ -57,6 +58,7 @@ function ReportView({ review, onChange }) {
   const visible = useMemo(() => filterFindings(review.findings, filters), [review.findings, filters])
   const selected = useMemo(() => review.findings.find((f) => f.id === selectedId) || null, [review.findings, selectedId])
   const info = review.static
+  const smellCount = review.findings.filter((f) => f.source === 'metrics').length
 
   async function runAi() {
     setAiRunning(true)
@@ -92,6 +94,17 @@ function ReportView({ review, onChange }) {
         </div>
       )}
 
+      <QualityPanel
+        complexity={review.complexity}
+        score={review.score}
+        smellCount={smellCount}
+        onShowSmells={() => {
+          setFilters({ ...filters, severity: 'all', category: 'complexity', source: 'all' })
+          // The list is far down the page, so scroll to it
+          document.getElementById('findings')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
+        }}
+      />
+
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <div>
           <h3 className="mb-3 text-lg font-semibold">Code</h3>
@@ -101,7 +114,9 @@ function ReportView({ review, onChange }) {
         <div>
           <AiPanel ai={review.ai} running={aiRunning} error={aiError} onRun={runAi} />
 
-          <h3 className="mb-3 text-lg font-semibold">Findings</h3>
+          <h3 id="findings" className="mb-3 scroll-mt-4 text-lg font-semibold">
+            Findings
+          </h3>
           {!info && <p className="mb-4 text-sm text-muted">This review was saved before static analysis was added.</p>}
           {info?.error && <p className="mb-4 text-sm text-accent">The static analysis could not finish. Your code is saved.</p>}
           {info && !info.error && (
@@ -109,6 +124,7 @@ function ReportView({ review, onChange }) {
               <p className="mb-4 text-sm text-muted">
                 Static analysis: {info.total} findings · checked with {info.ran.join(', ')}
                 {info.truncated && ' · showing the 200 most serious'}
+                {smellCount > 0 && ` · ${smellCount} code smells`}
               </p>
               {info.skipped?.length > 0 && (
                 <p className="mb-4 text-sm text-accent">
