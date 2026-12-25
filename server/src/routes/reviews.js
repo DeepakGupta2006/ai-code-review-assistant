@@ -6,6 +6,7 @@ import { validateFiles } from '../lib/files.js'
 import { handleUpload } from '../middleware/upload.js'
 import { analyze, RANK } from '../analysis/index.js'
 import { runAiReview } from '../ai/review.js'
+import { generateDocs } from '../ai/docs.js'
 import { AiError, statusFor } from '../ai/errors.js'
 import { computeMetrics } from '../metrics/index.js'
 import { computeScore } from '../lib/score.js'
@@ -155,7 +156,9 @@ async function loadReview(id, userId) {
   const sorted = (findings || []).sort(
     (a, b) => RANK[a.severity] - RANK[b.severity] || (a.line_number ?? 0) - (b.line_number ?? 0),
   )
-  const ai = data.ai_extras?.status ? { ...data.ai_extras, summary: data.summary } : null
+  // ai_extras holds the AI review and the generated docs side by side
+  const { docs, ...aiRest } = data.ai_extras || {}
+  const ai = aiRest.status ? { ...aiRest, summary: data.summary } : null
   const staticOk = data.metrics?.static && !data.metrics.static.error
   return {
     id: data.id,
@@ -169,6 +172,7 @@ async function loadReview(id, userId) {
     complexity: data.metrics?.complexity || null,
     score: staticOk ? computeScore(sorted) : null,
     ai,
+    docs: docs?.markdown ? docs : null,
     findings: sorted,
   }
 }
@@ -187,14 +191,15 @@ router.get('/:id', async (req, res) => {
 })
 
 // Stage 2: run the AI review for one saved review.
-// One AI review per user at a time, so nobody can use up the free quota by accident.
+// One AI request (review or docs) per user at a time, so nobody can use up the free quota by accident.
 const running = new Set()
+const BUSY = 'An AI request is already running. Please wait for it to finish.'
 
 router.post('/:id/ai', async (req, res) => {
   const { id } = req.params
   if (!UUID.test(id)) return res.status(404).json({ error: 'Review not found' })
   if (running.has(req.user.id)) {
-    return res.status(429).json({ error: 'An AI review is already running. Please wait for it to finish.' })
+    return res.status(429).json({ error: BUSY })
   }
   running.add(req.user.id)
   try {
@@ -213,7 +218,9 @@ router.post('/:id/ai', async (req, res) => {
       if (review.ai?.status !== 'done') {
         await supabase
           .from('reviews')
-          .update({ ai_extras: { status: 'failed', error: err.message, ran_at: new Date().toISOString() } })
+          .update({
+            ai_extras: { ...(review.docs ? { docs: review.docs } : {}), status: 'failed', error: err.message, ran_at: new Date().toISOString() },
+          })
           .eq('id', id)
       }
       return res.status(statusFor(err)).json({ error: err.message })
@@ -248,6 +255,7 @@ router.post('/:id/ai', async (req, res) => {
           ran_at: new Date().toISOString(),
           strengths: result.strengths,
           improvements: result.improvements,
+          ...(review.docs ? { docs: review.docs } : {}),
         },
       })
       .eq('id', id)
@@ -260,6 +268,42 @@ router.post('/:id/ai', async (req, res) => {
   } catch (err) {
     console.error('AI review failed:', err)
     res.status(500).json({ error: 'Could not save the AI review' })
+  } finally {
+    running.delete(req.user.id)
+  }
+})
+
+// Generate documentation (Markdown) for one saved review
+router.post('/:id/docs', async (req, res) => {
+  const { id } = req.params
+  if (!UUID.test(id)) return res.status(404).json({ error: 'Review not found' })
+  if (running.has(req.user.id)) return res.status(429).json({ error: BUSY })
+  running.add(req.user.id)
+  try {
+    const review = await loadReview(id, req.user.id)
+    if (!review) return res.status(404).json({ error: 'Review not found' })
+
+    let result
+    try {
+      result = await generateDocs({ code: review.code, language: review.language, fileName: review.file_name })
+    } catch (err) {
+      if (!(err instanceof AiError)) throw err
+      return res.status(statusFor(err)).json({ error: err.message })
+    }
+
+    // Keep the AI review part of ai_extras exactly as it was
+    const { data: row } = await supabase.from('reviews').select('ai_extras').eq('id', id).single()
+    const docs = { markdown: result.markdown, model: result.model, generated_at: new Date().toISOString() }
+    const { error } = await supabase
+      .from('reviews')
+      .update({ ai_extras: { ...(row?.ai_extras || {}), docs } })
+      .eq('id', id)
+    if (error) throw error
+
+    res.json(await loadReview(id, req.user.id))
+  } catch (err) {
+    console.error('Docs generation failed:', err)
+    res.status(500).json({ error: 'Could not save the documentation' })
   } finally {
     running.delete(req.user.id)
   }
