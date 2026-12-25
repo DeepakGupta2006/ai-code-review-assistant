@@ -1,10 +1,11 @@
 // The AI review box: summary, strengths and suggestions, plus the button to run it.
-export default function AiPanel({ ai, running, error, onRun }) {
+export default function AiPanel({ ai, running, error, onRun, disabled = false }) {
   const button = (label) => (
     <button
       type="button"
       onClick={onRun}
-      className="rounded-md bg-brand px-4 py-2 text-sm font-semibold text-on-brand hover:bg-brand-strong"
+      disabled={disabled}
+      className="rounded-md bg-brand px-4 py-2 text-sm font-semibold text-on-brand hover:bg-brand-strong disabled:opacity-50"
     >
       {label}
     </button>
@@ -15,7 +16,7 @@ export default function AiPanel({ ai, running, error, onRun }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-lg font-semibold">AI review</h3>
         {ai?.status === 'done' && !running && (
-          <button type="button" onClick={onRun} className="text-sm text-muted underline hover:text-ink">
+          <button type="button" onClick={onRun} disabled={disabled} className="text-sm text-muted underline hover:text-ink disabled:opacity-50">
             Run again
           </button>
         )}
