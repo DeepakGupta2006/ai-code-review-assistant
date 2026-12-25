@@ -6,6 +6,7 @@ import CodeViewer from '../components/CodeViewer'
 import FindingList from '../components/FindingList'
 import AiPanel from '../components/AiPanel'
 import QualityPanel from '../components/QualityPanel'
+import DocsPanel from '../components/DocsPanel'
 
 export default function Report() {
   const { id } = useParams()
@@ -53,12 +54,26 @@ function ReportView({ review, onChange }) {
   const [filters, setFilters] = useState({ severity: 'all', category: 'all', source: 'all', group: 'severity' })
   const [aiRunning, setAiRunning] = useState(false)
   const [aiError, setAiError] = useState(null)
+  const [docsRunning, setDocsRunning] = useState(false)
+  const [docsError, setDocsError] = useState(null)
   const [selectedId, setSelectedId] = useState(null)
 
   const visible = useMemo(() => filterFindings(review.findings, filters), [review.findings, filters])
   const selected = useMemo(() => review.findings.find((f) => f.id === selectedId) || null, [review.findings, selectedId])
   const info = review.static
   const smellCount = review.findings.filter((f) => f.source === 'metrics').length
+
+  async function generateDocs() {
+    setDocsRunning(true)
+    setDocsError(null)
+    try {
+      onChange(await api(`/api/reviews/${review.id}/docs`, { method: 'POST' }))
+    } catch (err) {
+      setDocsError(err.message)
+    } finally {
+      setDocsRunning(false)
+    }
+  }
 
   async function runAi() {
     setAiRunning(true)
@@ -112,7 +127,7 @@ function ReportView({ review, onChange }) {
         </div>
 
         <div>
-          <AiPanel ai={review.ai} running={aiRunning} error={aiError} onRun={runAi} />
+          <AiPanel ai={review.ai} running={aiRunning} disabled={docsRunning} error={aiError} onRun={runAi} />
 
           <h3 id="findings" className="mb-3 scroll-mt-4 text-lg font-semibold">
             Findings
@@ -154,6 +169,15 @@ function ReportView({ review, onChange }) {
           )}
         </div>
       </div>
+
+      <DocsPanel
+        docs={review.docs}
+        review={review}
+        running={docsRunning}
+        disabled={aiRunning}
+        error={docsError}
+        onGenerate={generateDocs}
+      />
     </section>
   )
 }
