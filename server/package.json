@@ -19,6 +19,7 @@
     "eslint": "^9.39.5",
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-security": "^4.2.1",
+    "espree": "^11.2.0",
     "express": "^5.3.0",
     "globals": "^17.15.1",
     "jscpd": "^5.4.4",
