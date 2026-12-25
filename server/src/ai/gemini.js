@@ -88,8 +88,8 @@ export function parseJson(text) {
   }
 }
 
-// Calls Gemini and returns the parsed JSON object.
-export async function callGemini({ system, prompt }, { fetchFn = fetch, retryDelayMs = 3000, env = process.env } = {}) {
+// Calls Gemini. By default it returns the parsed JSON object; with json: false it returns plain text.
+export async function callGemini({ system, prompt, json = true }, { fetchFn = fetch, retryDelayMs = 3000, env = process.env } = {}) {
   const key = env.GEMINI_API_KEY
   if (!key) throw new AiError('not_configured', 'AI review is not set up on the server (GEMINI_API_KEY is missing).')
   const model = cleanModel(env.GEMINI_MODEL)
@@ -101,16 +101,19 @@ export async function callGemini({ system, prompt }, { fetchFn = fetch, retryDel
   const body = {
     systemInstruction: { parts: [{ text: system }] },
     contents: [{ role: 'user', parts: [{ text: prompt }] }],
-    generationConfig: { temperature: 0.2, maxOutputTokens: 8192, responseMimeType: 'application/json' },
+    generationConfig: { temperature: 0.2, maxOutputTokens: 8192, ...(json ? { responseMimeType: 'application/json' } : {}) },
   }
 
-  let useJsonMode = true
+  let useJsonMode = json
   let retried = false
   for (;;) {
-    const payload = useJsonMode ? body : { ...body, generationConfig: { ...body.generationConfig, responseMimeType: undefined } }
+    const payload = useJsonMode || !json ? body : { ...body, generationConfig: { ...body.generationConfig, responseMimeType: undefined } }
     const res = await post(url, payload, key, fetchFn)
     const data = await res.json().catch(() => ({}))
-    if (res.ok) return { data: parseJson(extractText(data)), model }
+    if (res.ok) {
+      const text = extractText(data)
+      return { data: json ? parseJson(text) : text, model }
+    }
 
     const apiMessage = data?.error?.message
     console.error(`Gemini error ${res.status}: ${String(apiMessage || '').slice(0, 200)}`)
