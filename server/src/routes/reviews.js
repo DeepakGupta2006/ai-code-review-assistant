@@ -7,35 +7,65 @@ import { handleUpload } from '../middleware/upload.js'
 import { analyze, RANK } from '../analysis/index.js'
 import { runAiReview } from '../ai/review.js'
 import { AiError, statusFor } from '../ai/errors.js'
+import { computeMetrics } from '../metrics/index.js'
+import { computeScore } from '../lib/score.js'
 
 const router = Router()
 
-// Stage 1 of the review: run the static tools and save their findings.
-// If the analysis fails the review stays saved, and the report says so.
+const toRow = (id, fileName) => (f) => ({
+  review_id: id,
+  source: f.source,
+  severity: f.severity,
+  issue: f.issue,
+  explanation: f.explanation,
+  suggested_fix: f.suggested_fix,
+  file_name: fileName,
+  line_number: f.line_number,
+  rule: f.rule,
+  category: f.category,
+})
+
+// Stage 1 of the review: measure the code, run the static tools, and save everything.
+// Metrics and static results are saved together in `metrics`, so one never overwrites the other.
+// If a part fails the review stays saved, and the report says which part failed.
 async function runStaticAnalysis({ id, code, language, fileName = null }) {
+  let complexity = { error: true }
+  let smells = []
+  try {
+    const m = await computeMetrics({ code, language })
+    complexity = m.summary
+    smells = m.smells
+  } catch (err) {
+    // A syntax error is already reported by the static tools, so it is not logged as a crash
+    if (err.reason !== 'syntax' && !/Unexpected token|Unterminated|Unexpected character|Parsing error/i.test(err.message)) {
+      console.error('Metrics failed:', err)
+    }
+    complexity = { error: true, reason: err.kind === 'missing' ? 'missing' : 'syntax' }
+  }
+
+  let info
+  let findings = []
   try {
     const result = await analyze({ code, language })
-    if (result.findings.length > 0) {
-      const rows = result.findings.map((f) => ({
-        review_id: id,
-        source: f.source,
-        severity: f.severity,
-        issue: f.issue,
-        explanation: f.explanation,
-        suggested_fix: f.suggested_fix,
-        file_name: fileName,
-        line_number: f.line_number,
-        rule: f.rule,
-        category: f.category,
-      }))
-      const { error } = await supabase.from('review_findings').insert(rows)
-      if (error) throw error
-    }
+    findings = result.findings
     const { ran, skipped, total, truncated, bySeverity } = result
-    await supabase.from('reviews').update({ metrics: { static: { ran, skipped, total, truncated, bySeverity } } }).eq('id', id)
+    info = { ran, skipped, total, truncated, bySeverity }
   } catch (err) {
     console.error('Static analysis failed:', err)
-    await supabase.from('reviews').update({ metrics: { static: { error: true } } }).eq('id', id)
+    info = { error: true }
+  }
+
+  try {
+    const all = [...findings, ...smells]
+    if (all.length > 0) {
+      const { error } = await supabase.from('review_findings').insert(all.map(toRow(id, fileName)))
+      if (error) throw error
+    }
+    const overall_score = info.error ? null : computeScore(all).value
+    await supabase.from('reviews').update({ metrics: { static: info, complexity }, overall_score }).eq('id', id)
+  } catch (err) {
+    console.error('Saving analysis failed:', err)
+    await supabase.from('reviews').update({ metrics: { static: { error: true }, complexity } }).eq('id', id)
   }
 }
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -126,6 +156,7 @@ async function loadReview(id, userId) {
     (a, b) => RANK[a.severity] - RANK[b.severity] || (a.line_number ?? 0) - (b.line_number ?? 0),
   )
   const ai = data.ai_extras?.status ? { ...data.ai_extras, summary: data.summary } : null
+  const staticOk = data.metrics?.static && !data.metrics.static.error
   return {
     id: data.id,
     language: data.language,
@@ -135,6 +166,8 @@ async function loadReview(id, userId) {
     project_name: data.projects.project_name,
     files: siblings || [],
     static: data.metrics?.static || null,
+    complexity: data.metrics?.complexity || null,
+    score: staticOk ? computeScore(sorted) : null,
     ai,
     findings: sorted,
   }
@@ -220,7 +253,10 @@ router.post('/:id/ai', async (req, res) => {
       .eq('id', id)
     if (updateError) throw updateError
 
-    res.json(await loadReview(id, req.user.id))
+    // The score includes the AI findings, so save the new value for the history list
+    const fresh = await loadReview(id, req.user.id)
+    if (fresh?.score) await supabase.from('reviews').update({ overall_score: fresh.score.value }).eq('id', id)
+    res.json(fresh)
   } catch (err) {
     console.error('AI review failed:', err)
     res.status(500).json({ error: 'Could not save the AI review' })
