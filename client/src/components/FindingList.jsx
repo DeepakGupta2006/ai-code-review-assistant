@@ -64,7 +64,7 @@ export default function FindingList({ all, visible, filters, setFilters, selecte
               All
             </button>{' '}
             <button type="button" onClick={() => set({ source: 'static' })} className={chip(filters.source === 'static')}>
-              Static {all.length - aiCount}
+              Tools {all.length - aiCount}
             </button>{' '}
             <button type="button" onClick={() => set({ source: 'ai' })} className={chip(filters.source === 'ai')}>
               AI {aiCount}
