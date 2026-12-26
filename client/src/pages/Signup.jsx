@@ -11,7 +11,7 @@ export default function Signup() {
 
   return (
     <AuthForm title="Sign up" button="Create account" onSubmit={signup}
-      fields={[{ name: 'name', label: 'Name', type: 'text' }, { name: 'email', label: 'Email', type: 'email' }, { name: 'password', label: 'Password (8+ characters)', type: 'password' }]}>
+      fields={[{ name: 'name', label: 'Name', type: 'text', autoComplete: 'name' }, { name: 'email', label: 'Email', type: 'email', autoComplete: 'email' }, { name: 'password', label: 'Password (8+ characters)', type: 'password', autoComplete: 'new-password' }]}>
       <Link to="/login">I already have an account</Link>
     </AuthForm>
   )
