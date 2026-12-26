@@ -1,9 +1,11 @@
 import { useState } from 'react'
+import { useDocumentTitle } from '../lib/title'
 
 export default function AuthForm({ title, fields, button, onSubmit, children }) {
   const [values, setValues] = useState({})
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
+  useDocumentTitle(title)
 
   async function handleSubmit(e) {
     e.preventDefault()
@@ -27,6 +29,7 @@ export default function AuthForm({ title, fields, button, onSubmit, children }) 
             <input
               type={f.type}
               required
+              autoComplete={f.autoComplete}
               minLength={f.type === 'password' ? 8 : undefined}
               onChange={(e) => setValues({ ...values, [f.name]: e.target.value })}
               className="mt-1 w-full rounded-md bg-raised p-2 text-ink"
@@ -36,7 +39,11 @@ export default function AuthForm({ title, fields, button, onSubmit, children }) 
         <button disabled={busy} className="w-full rounded-md bg-brand text-on-brand hover:bg-brand-strong p-2 font-semibold disabled:opacity-50">
           {busy ? 'Please wait...' : button}
         </button>
-        {message && <p className="text-sm text-accent">{message}</p>}
+        {message && (
+          <p role="alert" className="text-sm text-accent">
+            {message}
+          </p>
+        )}
         <div className="flex justify-between text-sm text-brand">{children}</div>
       </form>
     </main>
