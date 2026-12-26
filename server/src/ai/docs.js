@@ -35,7 +35,7 @@ A bullet list of imported libraries or modules and what each is used for. Write 
 One short, realistic usage example in a fenced code block with the right language tag.
 
 ## Notes and limitations
-Bullets: edge cases, assumptions, anything a user could trip over. Write "None noticed." if nothing.`
+Bullets: edge cases, assumptions, anything a user could trip over. Write "None noticed." only when there is nothing at all to list, and never next to other bullets.`
 
 const MAX_DOC_CHARS = 30000
 
