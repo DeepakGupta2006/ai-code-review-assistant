@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { GRADE_TEXT, formatDate } from '../lib/history'
+import { reviewTitle } from '../lib/reviewTitle'
 
 const COUNT_STYLE = { critical: 'text-danger', high: 'text-danger', medium: 'text-accent', low: 'text-muted' }
 
@@ -21,7 +22,7 @@ export default function ReviewRow({ item, onDelete }) {
   }
 
   const counts = Object.entries(item.counts).filter(([, n]) => n > 0)
-  const title = item.project_name
+  const title = reviewTitle(item)
 
   return (
     <li className="rounded-md border border-line bg-surface p-4">
@@ -31,7 +32,7 @@ export default function ReviewRow({ item, onDelete }) {
             {title}
           </Link>
           <p className="mt-1 text-sm text-muted">
-            {item.file_name && `${item.file_name} · `}
+            {item.file_name && item.file_name !== title && `${item.file_name} · `}
             {item.language} · {formatDate(item.created_at)}
           </p>
           {item.snippet && <p className="mt-2 text-sm">{item.snippet}…</p>}
@@ -50,7 +51,7 @@ export default function ReviewRow({ item, onDelete }) {
           </p>
         </div>
 
-        <div className="flex flex-col items-end gap-3">
+        <div className="flex w-full flex-wrap items-center justify-between gap-3 sm:w-auto sm:flex-col sm:items-end">
           {item.score === null ? (
             <p className="text-sm text-muted">No score</p>
           ) : (
@@ -61,7 +62,7 @@ export default function ReviewRow({ item, onDelete }) {
           )}
 
           {confirming ? (
-            <div role="group" aria-label="Confirm delete" className="flex flex-wrap items-center justify-end gap-2 text-sm">
+            <div role="group" aria-label="Confirm delete" className="flex flex-wrap items-center gap-2 text-sm sm:justify-end">
               <span>Delete this review?</span>
               <button
                 type="button"
