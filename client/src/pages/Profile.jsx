@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
 import { api } from '../lib/api'
+import { useDocumentTitle } from '../lib/title'
 
 export default function Profile() {
   const [profile, setProfile] = useState(null)
   const [name, setName] = useState('')
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
+  useDocumentTitle('Profile')
 
   useEffect(() => {
     api('/api/profile')
@@ -34,7 +36,7 @@ export default function Profile() {
 
   return (
     <section className="max-w-sm">
-      <h2 className="text-2xl font-bold">Profile</h2>
+      <h1 className="text-2xl font-bold">Profile</h1>
       <form onSubmit={save} className="mt-6 space-y-4">
         <label className="block text-sm text-muted">
           Name
