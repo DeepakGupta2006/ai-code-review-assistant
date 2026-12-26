@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api } from '../lib/api'
 import ReviewRow from '../components/ReviewRow'
+import { ListSkeleton } from '../components/Skeleton'
+import { useDocumentTitle } from '../lib/title'
 import {
   AI_OPTIONS, GRADE_OPTIONS, LANGUAGE_OPTIONS, SORT_OPTIONS,
   PAGE_SIZE, apiQuery, filtersFromParams, hasActiveFilters, paramsFromFilters,
@@ -26,15 +28,16 @@ function Select({ label, value, options, onChange }) {
 
 function Stat({ label, value }) {
   return (
-    <div className="rounded-md border border-line bg-surface p-4">
+    <div className="rounded-md border border-line bg-surface p-3 sm:p-4">
       <dt className="text-xs text-muted">{label}</dt>
-      <dd className="mt-1 text-2xl font-bold">{value}</dd>
+      <dd className="mt-1 text-xl font-bold sm:text-2xl">{value}</dd>
     </div>
   )
 }
 
 export default function Dashboard() {
   const [params, setParams] = useSearchParams()
+  useDocumentTitle('Dashboard')
   const filters = useMemo(() => filtersFromParams(params), [params])
   const [search, setSearch] = useState(filters.q) // what is typed in the box
   const [data, setData] = useState(null)
@@ -118,22 +121,22 @@ export default function Dashboard() {
   return (
     <section className="max-w-5xl">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-2xl font-bold">Dashboard</h2>
+        <h1 className="text-2xl font-bold">Dashboard</h1>
         <Link to="/new" className="rounded-md bg-brand px-4 py-2 font-semibold text-on-brand hover:bg-brand-strong">
           New review
         </Link>
       </div>
 
       {stats && stats.total > 0 && (
-        <dl className="mt-6 grid gap-3 sm:grid-cols-3">
+        <dl className="mt-6 grid grid-cols-3 gap-2 sm:gap-3">
           <Stat label="Reviews" value={stats.total} />
           <Stat label="Average score" value={stats.average_score ?? 'No scores yet'} />
           <Stat label="AI reviewed" value={stats.ai_reviewed} />
         </dl>
       )}
 
-      <form role="search" onSubmit={(e) => e.preventDefault()} className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-        <label className="block text-xs text-muted sm:col-span-2 lg:col-span-5">
+      <form role="search" onSubmit={(e) => e.preventDefault()} className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-5">
+        <label className="col-span-2 block text-xs text-muted lg:col-span-5">
           Search
           <input
             type="search"
@@ -170,7 +173,7 @@ export default function Dashboard() {
         </div>
       )}
 
-      {!data && loading && <p className="mt-6 text-muted">Loading your reviews...</p>}
+      {!data && loading && <ListSkeleton label="Loading your reviews..." />}
 
       {data && !error && data.total === 0 && (
         <div className="mt-6 rounded-xl border border-dashed border-line p-10 text-center">
