@@ -61,7 +61,7 @@ export default function DocsPanel({ docs, review, running, error, disabled, onGe
   return (
     <section id="docs" aria-label="Documentation" className="mt-8 scroll-mt-4 rounded-md border border-line bg-surface p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h3 className="text-lg font-semibold">Documentation</h3>
+        <h2 className="text-lg font-semibold">Documentation</h2>
         {docs && !running && (
           <div className="flex flex-wrap items-center gap-2">
             <button type="button" onClick={copy} className={action}>
