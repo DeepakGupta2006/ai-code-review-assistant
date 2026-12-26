@@ -13,7 +13,7 @@ export default function ForgotPassword() {
 
   return (
     <AuthForm title="Forgot password" button="Send reset link" onSubmit={send}
-      fields={[{ name: 'email', label: 'Email', type: 'email' }]}>
+      fields={[{ name: 'email', label: 'Email', type: 'email', autoComplete: 'email' }]}>
       <Link to="/login">Back to login</Link>
     </AuthForm>
   )
