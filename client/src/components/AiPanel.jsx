@@ -14,7 +14,7 @@ export default function AiPanel({ ai, running, error, onRun, disabled = false })
   return (
     <section aria-label="AI review" className="mb-6 rounded-md border border-line bg-surface p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-lg font-semibold">AI review</h3>
+        <h2 className="text-lg font-semibold">AI review</h2>
         {ai?.status === 'done' && !running && (
           <button type="button" onClick={onRun} disabled={disabled} className="text-sm text-muted underline hover:text-ink disabled:opacity-50">
             Run again
@@ -56,7 +56,7 @@ export default function AiPanel({ ai, running, error, onRun, disabled = false })
           <p>{ai.summary}</p>
           {ai.strengths?.length > 0 && (
             <div>
-              <h4 className="mb-1 text-sm font-semibold uppercase tracking-wide text-muted">Done well</h4>
+              <h3 className="mb-1 text-sm font-semibold uppercase tracking-wide text-muted">Done well</h3>
               <ul className="list-disc space-y-1 pl-5 text-sm">
                 {ai.strengths.map((s, i) => (
                   <li key={`${i}-${s}`}>{s}</li>
@@ -66,7 +66,7 @@ export default function AiPanel({ ai, running, error, onRun, disabled = false })
           )}
           {ai.improvements?.length > 0 && (
             <div>
-              <h4 className="mb-1 text-sm font-semibold uppercase tracking-wide text-muted">Suggestions</h4>
+              <h3 className="mb-1 text-sm font-semibold uppercase tracking-wide text-muted">Suggestions</h3>
               <ul className="list-disc space-y-1 pl-5 text-sm">
                 {ai.improvements.map((s, i) => (
                   <li key={`${i}-${s}`}>{s}</li>
