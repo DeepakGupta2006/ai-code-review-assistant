@@ -13,6 +13,11 @@
   --color-on-brand: #06121a;  /* text on brand colour */
   --color-accent: #f5b84b;    /* messages and warnings */
   --color-danger: #ff6b6b;    /* errors, critical findings */
+  --color-control: #66749c;   /* borders of inputs and selects (3:1 contrast, so they can be seen) */
+}
+
+html {
+  color-scheme: dark; /* dark scrollbars and form controls */
 }
 
 body {
@@ -20,10 +25,34 @@ body {
   color: var(--color-ink);
 }
 
+/* Keyboard focus: a clear ring on everything you can tab to */
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
 input:focus,
 select:focus,
 textarea:focus {
   outline: 2px solid var(--color-brand);
+}
+
+/* Form fields get a visible edge. (Monaco's hidden text box and checkboxes are left alone.) */
+input:not([type='checkbox'], [type='radio'], [type='file'], .inputarea),
+select,
+textarea:not(.inputarea) {
+  border: 1px solid var(--color-control);
+}
+
+/* People who ask their system for less motion get no pulsing or smooth scrolling */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* Report page: coloured bars next to the lines that have findings */
