@@ -19,14 +19,14 @@ function Score({ score }) {
   if (!score) {
     return (
       <div>
-        <h3 className="text-lg font-semibold">Quality score</h3>
+        <h2 className="text-lg font-semibold">Quality score</h2>
         <p className="mt-3 text-sm text-muted">No score, because the analysis did not finish.</p>
       </div>
     )
   }
   return (
     <div>
-      <h3 className="text-lg font-semibold">Quality score</h3>
+      <h2 className="text-lg font-semibold">Quality score</h2>
       <p className="mt-2 flex items-baseline gap-2">
         <span className="text-5xl font-bold" aria-label={`Score ${score.value} out of 100`}>
           {score.value}
@@ -62,7 +62,7 @@ function Chart({ top }) {
   const scale = Math.max(12, ...top.map((f) => f.complexity))
   return (
     <div>
-      <h3 className="text-lg font-semibold">Most complex functions</h3>
+      <h2 className="text-lg font-semibold">Most complex functions</h2>
       {top.length === 0 ? (
         <p className="mt-3 text-sm text-muted">No functions found in this file.</p>
       ) : (
@@ -118,7 +118,7 @@ export default function QualityPanel({ complexity, score, smellCount, onShowSmel
       <Score score={score} />
 
       <div>
-        <h3 className="text-lg font-semibold">Code metrics</h3>
+        <h2 className="text-lg font-semibold">Code metrics</h2>
         {middle || (
           <>
             <dl className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
