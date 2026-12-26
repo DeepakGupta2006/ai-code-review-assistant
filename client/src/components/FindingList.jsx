@@ -84,9 +84,9 @@ export default function FindingList({ all, visible, filters, setFilters, selecte
 
       {groups.map((g) => (
         <section key={g.key}>
-          <h4 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted">
+          <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted">
             {g.label} ({g.items.length})
-          </h4>
+          </h3>
           <ul className="space-y-3">
             {g.items.map((f) => {
               const style = STYLE[f.severity] || STYLE.low
