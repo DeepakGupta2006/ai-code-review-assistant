@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { api } from '../lib/api'
 import { filterFindings } from '../lib/findings'
 import CodeViewer from '../components/CodeViewer'
@@ -51,6 +51,10 @@ export default function Report() {
 }
 
 function ReportView({ review, onChange }) {
+  const navigate = useNavigate()
+  const location = useLocation()
+  // "default" means this page was opened directly, so there is nothing to go back to
+  const goBack = () => (location.key === 'default' ? navigate('/') : navigate(-1))
   const [filters, setFilters] = useState({ severity: 'all', category: 'all', source: 'all', group: 'severity' })
   const [aiRunning, setAiRunning] = useState(false)
   const [aiError, setAiError] = useState(null)
@@ -89,6 +93,9 @@ function ReportView({ review, onChange }) {
 
   return (
     <section className="max-w-7xl">
+      <button type="button" onClick={goBack} className="mb-3 text-sm text-muted hover:text-ink">
+        ← Back to dashboard
+      </button>
       <h2 className="text-2xl font-bold">{review.project_name}</h2>
       <p className="mt-1 text-sm text-muted">
         {review.file_name ? `${review.file_name} · ` : ''}
