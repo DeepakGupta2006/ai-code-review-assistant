@@ -5,11 +5,13 @@ import { api } from '../lib/api'
 import { samples } from '../lib/samples'
 import { defineMidnight } from '../lib/monaco'
 import FileUpload from '../components/FileUpload'
+import { useDocumentTitle } from '../lib/title'
 
 const MAX_LINES = 1000
 
 export default function NewReview() {
   const navigate = useNavigate()
+  useDocumentTitle('New review')
   const [mode, setMode] = useState('paste')
   const [projectName, setProjectName] = useState('')
   const [language, setLanguage] = useState('javascript')
@@ -64,7 +66,7 @@ export default function NewReview() {
 
   return (
     <section className="max-w-4xl">
-      <h2 className="text-2xl font-bold">New review</h2>
+      <h1 className="text-2xl font-bold">New review</h1>
       <form onSubmit={submit} className="mt-6 space-y-4">
         <div className="flex gap-2">
           {tab('paste', 'Paste code')}
