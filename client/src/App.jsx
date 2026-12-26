@@ -10,6 +10,7 @@ import Dashboard from './pages/Dashboard'
 import NewReview from './pages/NewReview'
 import Report from './pages/Report'
 import Profile from './pages/Profile'
+import NotFound from './pages/NotFound'
 
 export default function App() {
   const [session, setSession] = useState()
@@ -19,7 +20,13 @@ export default function App() {
     return () => data.subscription.unsubscribe()
   }, [])
 
-  if (session === undefined) return null
+  if (session === undefined) {
+    return (
+      <div role="status" className="flex min-h-screen items-center justify-center bg-base text-muted">
+        Loading...
+      </div>
+    )
+  }
 
   const guest = (page) => (session ? <Navigate to="/" replace /> : page)
 
@@ -35,8 +42,8 @@ export default function App() {
           <Route path="/new" element={<NewReview />} />
           <Route path="/reviews/:id" element={<Report />} />
           <Route path="/profile" element={<Profile />} />
+          <Route path="*" element={<NotFound />} />
         </Route>
-        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
   )
