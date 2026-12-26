@@ -10,8 +10,12 @@ import { generateDocs } from '../ai/docs.js'
 import { AiError, statusFor } from '../ai/errors.js'
 import { computeMetrics } from '../metrics/index.js'
 import { computeScore } from '../lib/score.js'
+import history from './history.js'
 
 const router = Router()
+
+// History list, stats and delete. This goes first so /stats is not read as an :id
+router.use(history)
 
 const toRow = (id, fileName) => (f) => ({
   review_id: id,
