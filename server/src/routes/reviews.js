@@ -11,6 +11,7 @@ import { AiError, statusFor } from '../ai/errors.js'
 import { computeMetrics } from '../metrics/index.js'
 import { computeScore } from '../lib/score.js'
 import history from './history.js'
+import { aiLimiter, createLimiter } from '../middleware/limits.js'
 
 const router = Router()
 
@@ -76,7 +77,7 @@ async function runStaticAnalysis({ id, code, language, fileName = null }) {
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 // Save pasted code as a new review
-router.post('/', async (req, res) => {
+router.post('/', createLimiter, async (req, res) => {
   const parsed = reviewInput.safeParse(req.body)
   if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0].message })
   const { projectName, language, code } = parsed.data
@@ -103,8 +104,8 @@ router.post('/', async (req, res) => {
 })
 
 // Save uploaded files: one project, one review per file
-router.post('/upload', handleUpload, async (req, res) => {
-  const name = z.string().trim().max(80).safeParse(req.body.projectName ?? '')
+router.post('/upload', createLimiter, handleUpload, async (req, res) => {
+  const name = z.string().trim().max(80).safeParse(req.body?.projectName ?? '')
   if (!name.success) return res.status(400).json({ error: 'Project name is too long' })
 
   const result = validateFiles(req.files)
@@ -199,7 +200,7 @@ router.get('/:id', async (req, res) => {
 const running = new Set()
 const BUSY = 'An AI request is already running. Please wait for it to finish.'
 
-router.post('/:id/ai', async (req, res) => {
+router.post('/:id/ai', aiLimiter, async (req, res) => {
   const { id } = req.params
   if (!UUID.test(id)) return res.status(404).json({ error: 'Review not found' })
   if (running.has(req.user.id)) {
@@ -278,7 +279,7 @@ router.post('/:id/ai', async (req, res) => {
 })
 
 // Generate documentation (Markdown) for one saved review
-router.post('/:id/docs', async (req, res) => {
+router.post('/:id/docs', aiLimiter, async (req, res) => {
   const { id } = req.params
   if (!UUID.test(id)) return res.status(404).json({ error: 'Review not found' })
   if (running.has(req.user.id)) return res.status(429).json({ error: BUSY })
