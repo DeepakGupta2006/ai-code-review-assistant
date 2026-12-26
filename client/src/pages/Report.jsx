@@ -7,12 +7,16 @@ import FindingList from '../components/FindingList'
 import AiPanel from '../components/AiPanel'
 import QualityPanel from '../components/QualityPanel'
 import DocsPanel from '../components/DocsPanel'
+import { ReportSkeleton } from '../components/Skeleton'
+import { reviewTitle } from '../lib/reviewTitle'
+import { useDocumentTitle } from '../lib/title'
 
 export default function Report() {
   const { id } = useParams()
   const [review, setReview] = useState(null)
   const [error, setError] = useState(null)
   const [attempt, setAttempt] = useState(0)
+  useDocumentTitle(review ? `Report: ${reviewTitle(review)}` : 'Report')
 
   useEffect(() => {
     let cancelled = false
@@ -45,7 +49,7 @@ export default function Report() {
       </section>
     )
   }
-  if (!review || review.id !== id) return <p className="animate-pulse text-muted">Loading review...</p>
+  if (!review || review.id !== id) return <ReportSkeleton />
 
   return <ReportView key={review.id} review={review} onChange={setReview} />
 }
@@ -93,10 +97,10 @@ function ReportView({ review, onChange }) {
 
   return (
     <section className="max-w-7xl">
-      <button type="button" onClick={goBack} className="mb-3 text-sm text-muted hover:text-ink">
+      <button type="button" onClick={goBack} className="mb-3 rounded text-sm text-muted hover:text-ink">
         ← Back to dashboard
       </button>
-      <h2 className="text-2xl font-bold">{review.project_name}</h2>
+      <h1 className="text-2xl font-bold">{reviewTitle(review)}</h1>
       <p className="mt-1 text-sm text-muted">
         {review.file_name ? `${review.file_name} · ` : ''}
         {review.language} · saved {new Date(review.created_at).toLocaleString()}
@@ -129,16 +133,16 @@ function ReportView({ review, onChange }) {
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <div>
-          <h3 className="mb-3 text-lg font-semibold">Code</h3>
+          <h2 className="mb-3 text-lg font-semibold">Code</h2>
           <CodeViewer code={review.code} language={review.language} findings={visible} selected={selected} />
         </div>
 
         <div>
           <AiPanel ai={review.ai} running={aiRunning} disabled={docsRunning} error={aiError} onRun={runAi} />
 
-          <h3 id="findings" className="mb-3 scroll-mt-4 text-lg font-semibold">
+          <h2 id="findings" className="mb-3 scroll-mt-4 text-lg font-semibold">
             Findings
-          </h3>
+          </h2>
           {!info && <p className="mb-4 text-sm text-muted">This review was saved before static analysis was added.</p>}
           {info?.error && <p className="mb-4 text-sm text-accent">The static analysis could not finish. Your code is saved.</p>}
           {info && !info.error && (
