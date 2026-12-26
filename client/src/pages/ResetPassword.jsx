@@ -11,7 +11,7 @@ export default function ResetPassword() {
 
   return (
     <AuthForm title="New password" button="Save password" onSubmit={reset}
-      fields={[{ name: 'password', label: 'New password (8+ characters)', type: 'password' }]}>
+      fields={[{ name: 'password', label: 'New password (8+ characters)', type: 'password', autoComplete: 'new-password' }]}>
       <Link to="/">Go to home</Link>
     </AuthForm>
   )
