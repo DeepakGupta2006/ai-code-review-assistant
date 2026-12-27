@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api } from '../lib/api'
 import ReviewRow from '../components/ReviewRow'
+import Insights from '../components/Charts'
 import { ListSkeleton } from '../components/Skeleton'
 import { useDocumentTitle } from '../lib/title'
 import {
@@ -134,6 +135,8 @@ export default function Dashboard() {
           <Stat label="AI reviewed" value={stats.ai_reviewed} />
         </dl>
       )}
+
+      {stats && <Insights stats={stats} />}
 
       <form role="search" onSubmit={(e) => e.preventDefault()} className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-5">
         <label className="col-span-2 block text-xs text-muted lg:col-span-5">
