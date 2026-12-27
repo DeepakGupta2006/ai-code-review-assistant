@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Editor from '@monaco-editor/react'
-import { defineMidnight } from '../lib/monaco'
+import { defineMidnight, monacoTheme } from '../lib/monaco'
+import { useTheme } from '../lib/theme'
 import { buildDecorations } from '../lib/findings'
 
 // Read-only code with a coloured bar on every line that has a finding.
@@ -9,6 +10,7 @@ export default function CodeViewer({ code, language, findings, selected }) {
   const editorRef = useRef(null)
   const decorationsRef = useRef(null)
   const [ready, setReady] = useState(false)
+  const [theme] = useTheme()
 
   useEffect(() => {
     const editor = editorRef.current
@@ -29,7 +31,7 @@ export default function CodeViewer({ code, language, findings, selected }) {
       <Editor
         height="70vh"
         language={language}
-        theme="midnight"
+        theme={monacoTheme(theme)}
         value={code}
         beforeMount={defineMidnight}
         onMount={(editor) => {
