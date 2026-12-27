@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
+import ThemeToggle from './ThemeToggle'
 
 const links = [
   { to: '/', label: 'Dashboard', end: true },
@@ -42,10 +43,11 @@ export default function Layout() {
             </NavLink>
           ))}
         </nav>
+        <ThemeToggle className="ml-auto rounded-md px-3 py-2 text-sm text-muted hover:bg-raised hover:text-ink md:ml-0 md:text-left" />
         <button
           type="button"
           onClick={() => supabase.auth.signOut()}
-          className="ml-auto rounded-md px-3 py-2 text-sm text-muted hover:bg-raised hover:text-ink md:ml-0 md:text-left"
+          className="rounded-md px-3 py-2 text-sm text-muted hover:bg-raised hover:text-ink md:text-left"
         >
           Log out
         </button>
