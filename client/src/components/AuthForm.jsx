@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useDocumentTitle } from '../lib/title'
 
-export default function AuthForm({ title, fields, button, onSubmit, children }) {
+export default function AuthForm({ title, fields, button, onSubmit, extra, children }) {
   const [values, setValues] = useState({})
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
@@ -39,6 +39,7 @@ export default function AuthForm({ title, fields, button, onSubmit, children }) 
         <button disabled={busy} className="w-full rounded-md bg-brand text-on-brand hover:bg-brand-strong p-2 font-semibold disabled:opacity-50">
           {busy ? 'Please wait...' : button}
         </button>
+        {extra}
         {message && (
           <p role="alert" className="text-sm text-accent">
             {message}
