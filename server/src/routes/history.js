@@ -80,21 +80,44 @@ router.get('/', async (req, res) => {
   }
 })
 
-// Numbers for the top of the dashboard
+// Numbers and chart data for the top of the dashboard
 router.get('/stats', async (req, res) => {
   try {
     const { data, error } = await supabase
       .from('reviews')
-      .select('overall_score, ai_status:ai_extras->>status, projects!inner(user_id)')
+      .select('overall_score, created_at, ai_status:ai_extras->>status, projects!inner(user_id)')
       .eq('projects.user_id', req.user.id)
       .limit(1000) // plenty for one student's history
     if (error) throw error
     const rows = data || []
-    const scores = rows.map((r) => r.overall_score).filter((s) => typeof s === 'number')
+    const scored = rows.filter((r) => typeof r.overall_score === 'number')
+    const scores = scored.map((r) => r.overall_score)
+
+    // Score trend: the last 20 scored reviews, oldest first
+    const trend = [...scored]
+      .sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)))
+      .slice(-20)
+      .map((r) => ({ date: r.created_at, score: r.overall_score }))
+
+    // Findings by severity, counted over the 50 newest reviews (keeps the answer small)
+    const recent = await supabase
+      .from('reviews')
+      .select('created_at, review_findings(severity), projects!inner(user_id)')
+      .eq('projects.user_id', req.user.id)
+      .order('created_at', { ascending: false })
+      .limit(50)
+    if (recent.error) throw recent.error
+    const severity = { critical: 0, high: 0, medium: 0, low: 0 }
+    for (const r of recent.data || []) {
+      for (const f of r.review_findings || []) if (f.severity in severity) severity[f.severity] += 1
+    }
+
     res.json({
       total: rows.length,
       average_score: scores.length ? Math.round((scores.reduce((a, b) => a + b, 0) / scores.length) * 10) / 10 : null,
       ai_reviewed: rows.filter((r) => r.ai_status === 'done').length,
+      trend,
+      severity,
     })
   } catch (err) {
     console.error('Stats failed:', err)
