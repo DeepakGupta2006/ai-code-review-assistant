@@ -8,7 +8,13 @@ import { apiLimiter } from './middleware/limits.js'
 const app = express()
 // Render and Vercel sit behind a proxy. This makes req.ip the real visitor, so the rate limits count the right person.
 app.set('trust proxy', 1)
-app.use(cors())
+// CLIENT_ORIGIN lists the website addresses allowed to call this API, separated by commas
+// (for example https://my-app.vercel.app). When it is empty, every address is allowed, which is fine on your own computer.
+const origins = (process.env.CLIENT_ORIGIN || '')
+  .split(',')
+  .map((o) => o.trim().replace(/\/+$/, ''))
+  .filter(Boolean)
+app.use(cors(origins.length ? { origin: origins } : undefined))
 app.use(express.json({ limit: '1mb' }))
 
 app.get('/health', (req, res) => res.json({ ok: true }))
