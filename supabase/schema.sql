@@ -50,3 +50,9 @@ alter table reviews add column if not exists file_name text;
 -- Day 6: extra columns for findings (safe to run more than once)
 alter table review_findings add column if not exists rule text;
 alter table review_findings add column if not exists category text;
+
+-- Day 14: indexes so the dashboard stays fast as history grows (safe to run more than once)
+create index if not exists projects_user_id_idx on projects (user_id);
+create index if not exists reviews_project_id_idx on reviews (project_id);
+create index if not exists reviews_created_at_idx on reviews (created_at desc);
+create index if not exists review_findings_review_id_idx on review_findings (review_id);
