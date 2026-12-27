@@ -132,3 +132,12 @@ The repository is private. In GitHub open **Settings** → **Collaborators** →
 ## Updating after launch
 
 Push to `main`. Render and Vercel both rebuild automatically. If you only changed docs, nothing breaks, but both will still rebuild.
+
+## 7. Turn on "Continue with GitHub" (optional)
+
+1. On GitHub open **Settings** → **Developer settings** → **OAuth Apps** → **New OAuth App**.
+2. Application name: `AI Code Review Assistant`. Homepage URL: your Vercel address.
+3. **Authorization callback URL:** copy it from Supabase (**Authentication** → **Sign In / Providers** → **GitHub**). It looks like `https://YOUR-PROJECT.supabase.co/auth/v1/callback`.
+4. Click **Register application**, then **Generate a new client secret**.
+5. Paste the **Client ID** and **Client secret** into the GitHub provider in Supabase, switch it on, and save.
+6. The client secret goes only into Supabase. Never put it in the repo or in a `VITE_` variable.
