@@ -86,6 +86,7 @@ Sample inputs are in `docs/samples/`.
 | LIM-04 | Broken request | Send invalid JSON, or a body over 1 MB | `400 Invalid request` or `413 Request is too large`, never a stack trace | `app.test.js` |
 | LIM-05 | Odd review ids | Open `/reviews/abc` | "Review not found" | `app.test.js` |
 | LIM-06 | No secrets in the code | Search the repository for your keys | Nothing is found. `.env` files are ignored by git | manual |
+| LIM-07 | Only our website may call the API | Set `CLIENT_ORIGIN` and call the API from another website | The browser blocks it (no CORS header is sent) | `cors.test.js` |
 
 ## Sample inputs
 
