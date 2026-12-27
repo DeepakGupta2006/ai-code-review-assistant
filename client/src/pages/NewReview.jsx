@@ -3,7 +3,8 @@ import { useNavigate } from 'react-router-dom'
 import Editor from '@monaco-editor/react'
 import { api } from '../lib/api'
 import { samples } from '../lib/samples'
-import { defineMidnight } from '../lib/monaco'
+import { defineMidnight, monacoTheme } from '../lib/monaco'
+import { useTheme } from '../lib/theme'
 import FileUpload from '../components/FileUpload'
 import { useDocumentTitle } from '../lib/title'
 
@@ -12,6 +13,7 @@ const MAX_LINES = 1000
 export default function NewReview() {
   const navigate = useNavigate()
   useDocumentTitle('New review')
+  const [theme] = useTheme()
   const [mode, setMode] = useState('paste')
   const [projectName, setProjectName] = useState('')
   const [language, setLanguage] = useState('javascript')
@@ -105,7 +107,7 @@ export default function NewReview() {
               <Editor
                 height="55vh"
                 language={language}
-                theme="midnight"
+                theme={monacoTheme(theme)}
                 value={code}
                 onChange={(v) => setCode(v ?? '')}
                 beforeMount={defineMidnight}
