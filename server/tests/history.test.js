@@ -155,7 +155,11 @@ await t('stats: total, average score, AI-reviewed; empty user', async () => {
   const s = await j('/api/reviews/stats'); assert.equal(s.status, 200)
   const scores = A.map((x) => x.review.overall_score).filter((x) => x !== null)
   assert.equal(s.body.total, 25); assert.equal(s.body.average_score, Math.round((scores.reduce((a, b) => a + b) / scores.length) * 10) / 10); assert.equal(s.body.ai_reviewed, 8)
-  assert.deepEqual((await j('/api/reviews/stats', {}, 'nobody')).body, { total: 0, average_score: null, ai_reviewed: 0 })
+  assert.ok(s.body.trend.length > 0 && s.body.trend.length <= 20); for (const p of s.body.trend) { assert.equal(typeof p.score, 'number'); assert.ok(p.date) }
+  assert.deepEqual(Object.keys(s.body.severity), ['critical', 'high', 'medium', 'low'])
+  const mine = new Set(A.map((x) => x.review.id)); const sev = s.body.severity
+  assert.equal(sev.critical + sev.high + sev.medium + sev.low, db.review_findings.filter((f) => mine.has(f.review_id)).length)
+  assert.deepEqual((await j('/api/reviews/stats', {}, 'nobody')).body, { total: 0, average_score: null, ai_reviewed: 0, trend: [], severity: { critical: 0, high: 0, medium: 0, low: 0 } })
   assert.equal((await j('/api/reviews/stats', {}, 'user-b')).body.total, 2)
 })
 
