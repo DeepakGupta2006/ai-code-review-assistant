@@ -1,8 +1,10 @@
 # AI Code Review Assistant
 
+![CI](https://github.com/DeepakGupta2006/ai-code-review-assistant/actions/workflows/ci.yml/badge.svg)
+
 A web app that reviews your code in two stages. You sign in, paste code or upload files, and a **static analysis** stage runs real linters first. Then an optional **AI review** stage (Google Gemini) explains the problems in plain language. Every review is saved in a searchable history.
 
-> **Live demo:** _add your Vercel link here after deploying_  
+> **Live demo:** https://ai-code-review-assistant-one-kappa.vercel.app  
 > **Demo video:** _add your video link here_
 
 ## Features
@@ -15,6 +17,10 @@ A web app that reviews your code in two stages. You sign in, paste code or uploa
 - **AI review:** a summary, strengths, improvements and extra findings, marked with an AI badge. Runs only when you click the button.
 - **Documentation generator:** a README-style document for your code, with preview, raw Markdown, copy and download.
 - **History dashboard:** stats, search, filters (language, score, AI reviewed), sorting, pagination and delete.
+- **Dashboard charts:** score over time and findings by severity (plain SVG, with a text version for screen readers).
+- **Light and dark themes:** a toggle in the sidebar, remembered in the browser.
+- **GitHub login:** "Continue with GitHub" next to email and password (Supabase OAuth).
+- **CI:** GitHub Actions runs the server tests, client lint, client tests and the build on every push.
 - **Polish:** works on phones, keyboard friendly, skip link, page titles, loading placeholders.
 
 Not included on purpose: GitHub repository URLs and GitHub API features (out of scope for this project).
