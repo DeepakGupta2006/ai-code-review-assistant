@@ -99,7 +99,15 @@ A wrong value never causes an error. It falls back to the default. Response:
 ```
 
 ### `GET /api/reviews/stats`
-Returns `{ "total": 29, "average_score": 87.4, "ai_reviewed": 3 }` (`average_score` is `null` when there are no scores).
+Returns the dashboard numbers and chart data:
+
+```json
+{ "total": 29, "average_score": 87.4, "ai_reviewed": 3,
+  "trend": [{ "date": "2026-12-25T11:07:00Z", "score": 78 }],
+  "severity": { "critical": 0, "high": 6, "medium": 14, "low": 30 } }
+```
+
+`average_score` is `null` when there are no scores. `trend` is the last 20 scored reviews, oldest first. `severity` counts findings in the 50 newest reviews.
 
 ### `GET /api/reviews/:id`  (full report)
 
