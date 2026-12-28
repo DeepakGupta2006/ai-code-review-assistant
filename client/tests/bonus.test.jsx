@@ -4,7 +4,8 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 
 const signInWithOAuth = vi.fn()
-vi.mock('../src/lib/supabase', () => ({ supabase: { auth: { signInWithOAuth: (...a) => signInWithOAuth(...a), signOut: vi.fn(), signInWithPassword: vi.fn(), signUp: vi.fn() } } }))
+const shared = vi.hoisted(() => ({ loginError: '' }))
+vi.mock('../src/lib/supabase', () => ({ get loginError() { return shared.loginError }, supabase: { auth: { signInWithOAuth: (...a) => signInWithOAuth(...a), signOut: vi.fn(), signInWithPassword: vi.fn(), signUp: vi.fn() } } }))
 
 import Insights, { ScoreTrend, SeverityBars } from '../src/components/Charts'
 import ThemeToggle from '../src/components/ThemeToggle'
@@ -102,5 +103,23 @@ describe('GitHub login', () => {
       expect(screen.getByRole('button', { name: /continue with github/i })).toBeTruthy()
       cleanup()
     }
+  })
+})
+
+describe('sign-in errors', () => {
+  it('shows nothing when there is no error', () => {
+    shared.loginError = ''
+    render(<MemoryRouter><Login /></MemoryRouter>)
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('shows the error that GitHub or Supabase sent back, on login and signup', () => {
+    shared.loginError = 'Error getting user email from external provider'
+    for (const Page of [Login, Signup]) {
+      render(<MemoryRouter><Page /></MemoryRouter>)
+      expect(screen.getByRole('alert').textContent).toMatch(/getting user email/)
+      cleanup()
+    }
+    shared.loginError = ''
   })
 })
