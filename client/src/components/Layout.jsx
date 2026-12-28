@@ -36,18 +36,18 @@ export default function Layout() {
       </a>
       <aside className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-line p-3 md:w-56 md:flex-none md:flex-col md:items-stretch md:gap-2 md:border-b-0 md:border-r md:p-4">
         <p className="mr-2 font-bold md:mb-4 md:mr-0 md:text-lg">AI Code Review</p>
-        <nav aria-label="Main" className="order-last flex w-full gap-1 md:order-none md:w-auto md:flex-1 md:flex-col md:gap-2">
+        <nav aria-label="Main" className="order-last flex w-full flex-wrap gap-1 md:order-none md:w-auto md:flex-1 md:flex-col md:gap-2">
           {links.map((l) => (
             <NavLink key={l.to} to={l.to} end={l.end} className={linkClass}>
               {l.label}
             </NavLink>
           ))}
+          <ThemeToggle className="rounded-md px-3 py-2 text-left text-sm text-muted hover:bg-raised hover:text-ink" />
         </nav>
-        <ThemeToggle className="ml-auto rounded-md px-3 py-2 text-sm text-muted hover:bg-raised hover:text-ink md:ml-0 md:text-left" />
         <button
           type="button"
           onClick={() => supabase.auth.signOut()}
-          className="rounded-md px-3 py-2 text-sm text-muted hover:bg-raised hover:text-ink md:text-left"
+          className="ml-auto rounded-md px-3 py-2 text-sm text-muted hover:bg-raised hover:text-ink md:ml-0 md:text-left"
         >
           Log out
         </button>
