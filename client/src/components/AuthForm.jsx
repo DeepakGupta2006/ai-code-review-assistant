@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { useDocumentTitle } from '../lib/title'
 
-export default function AuthForm({ title, fields, button, onSubmit, extra, children }) {
+export default function AuthForm({ title, fields, button, onSubmit, extra, initialMessage = '', children }) {
   const [values, setValues] = useState({})
-  const [message, setMessage] = useState('')
+  const [message, setMessage] = useState(initialMessage)
   const [busy, setBusy] = useState(false)
   useDocumentTitle(title)
 
