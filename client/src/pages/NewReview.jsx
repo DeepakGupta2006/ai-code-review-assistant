@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import Editor from '@monaco-editor/react'
 import { api } from '../lib/api'
 import { samples } from '../lib/samples'
+import { LANGUAGES } from '../lib/languages'
 import { defineMidnight, monacoTheme } from '../lib/monaco'
 import { useTheme } from '../lib/theme'
 import FileUpload from '../components/FileUpload'
@@ -94,8 +95,11 @@ export default function NewReview() {
                 onChange={(e) => setLanguage(e.target.value)}
                 className="mt-1 block rounded-md bg-raised p-2 text-ink"
               >
-                <option value="javascript">JavaScript</option>
-                <option value="python">Python</option>
+                {LANGUAGES.map((l) => (
+                  <option key={l.id} value={l.id}>
+                    {l.label}
+                  </option>
+                ))}
               </select>
             </label>
           )}
