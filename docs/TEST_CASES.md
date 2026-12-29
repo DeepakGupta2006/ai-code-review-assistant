@@ -65,6 +65,10 @@ Sample inputs are in `docs/samples/`.
 | AI-06 | Generate documentation | Click Generate documentation | A README-style preview, a Raw tab, Copy and Download all work | `docs.test.js`, `report.test.jsx` |
 | AI-07 | Unsafe Markdown | Documentation containing `<script>`, an image or a `javascript:` link | Nothing is run or loaded, links are safe | `report.test.jsx` |
 
+| AI-08 | Refactoring ideas | Run the AI review on `samples/messy.js` | A "Refactoring ideas" section shows up to 3 cards with Before and After code and a Copy button. Code is shown as text only | `reviews-ai.test.js`, `day17.test.jsx` |
+| LB-01 | Leaderboard is opt-in | New account, run 3 reviews, open Leaderboard | You are not listed until "Show me on the leaderboard" is switched on in Profile | `leaderboard.test.js` |
+| LB-02 | Leaderboard ranking | Opt in with 3+ reviews (6+ for Most improved) | You appear with your name, average and review count. Your row says "you". No email or code is shown | `leaderboard.test.js`, `day17.test.jsx` |
+
 ## 5. History dashboard
 
 | ID | Test | Steps | Expected result | Automated |
