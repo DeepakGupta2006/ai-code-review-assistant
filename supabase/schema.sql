@@ -59,3 +59,8 @@ create index if not exists review_findings_review_id_idx on review_findings (rev
 
 -- Day 17: leaderboard opt-in (safe to run more than once). Off by default.
 alter table profiles add column if not exists show_on_leaderboard boolean not null default false;
+
+-- Day 18: admin flag (safe to run more than once). Nobody is an admin by default.
+-- Make yourself an admin by running, with your own email:
+--   update profiles set is_admin = true where email = 'your-email@example.com';
+alter table profiles add column if not exists is_admin boolean not null default false;
