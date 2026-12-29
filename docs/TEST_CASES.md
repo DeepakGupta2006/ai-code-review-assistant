@@ -32,6 +32,8 @@ Sample inputs are in `docs/samples/`.
 | SUB-03 | Empty code | Submit with nothing pasted | "Please paste some code", nothing saved | `app.test.js` |
 | SUB-04 | Too long | Paste more than 1000 lines | "Code is too long (max 1000 lines)" | `app.test.js` |
 | SUB-05 | Syntax error | Paste `function (` as JavaScript | Review is saved, a critical syntax finding is shown, the score is low, complexity says it is unavailable | `pipeline.test.js` |
+| SUB-06 | Other languages | Paste each file from `samples/` (`messy.ts`, `Messy.java`, `messy.c`, `messy.cpp`, `Messy.cs`, `messy.go`, `messy.php`, `messy.rs`) with the matching language | Each report opens with findings, a score and metrics. C and C++ list cppcheck (or say it was skipped) | `languages.test.js` |
+| SUB-07 | Upload new extensions | Upload `.ts`, `.java`, `.c`, `.cpp`, `.cs`, `.go`, `.php`, `.rs` files | Each gets the right language | `app.test.js` (new languages) |
 | SUB-06 | Upload one file | Upload `samples/messy.js` | Report opens, the file name is shown | `app.test.js` (uploading) |
 | SUB-07 | Upload many files | Upload 3 files (.js, .jsx, .py) | One review per file, all in one project | `app.test.js` |
 | SUB-08 | Wrong file type | Upload a `.txt` file | "is not allowed. Upload .js, .jsx or .py files only" | `app.test.js` |
