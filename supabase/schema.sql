@@ -56,3 +56,6 @@ create index if not exists projects_user_id_idx on projects (user_id);
 create index if not exists reviews_project_id_idx on reviews (project_id);
 create index if not exists reviews_created_at_idx on reviews (created_at desc);
 create index if not exists review_findings_review_id_idx on review_findings (review_id);
+
+-- Day 17: leaderboard opt-in (safe to run more than once). Off by default.
+alter table profiles add column if not exists show_on_leaderboard boolean not null default false;
