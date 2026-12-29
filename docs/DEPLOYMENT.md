@@ -141,3 +141,21 @@ Push to `main`. Render and Vercel both rebuild automatically. If you only change
 4. Click **Register application**, then **Generate a new client secret**.
 5. Paste the **Client ID** and **Client secret** into the GitHub provider in Supabase, switch it on, and save.
 6. The client secret goes only into Supabase. Never put it in the repo or in a `VITE_` variable.
+
+## 8. Turn on email notifications (optional)
+
+Email is sent through Brevo (free, 300 emails a day). Render's free plan blocks normal SMTP, so the HTTPS API is used.
+
+1. Create a free account at brevo.com.
+2. In Brevo open **Senders, domains & dedicated IPs**, then **Senders**, then add a sender with your own email address and confirm the email Brevo sends you. (Gmail addresses work but may land in spam. A domain you own is better.)
+3. Open **SMTP & API**, then **API keys**, and create a key. Copy it once.
+4. In Render, open your service, **Environment**, and add:
+
+   | Name | Value |
+   |------|-------|
+   | `BREVO_API_KEY` | the Brevo key |
+   | `MAIL_FROM` | the sender address you verified |
+
+5. Render redeploys. In the app open **Profile**, tick "Email me when a review is finished", Save, then click "Send me a test email".
+
+The key goes only in Render (and in `server/.env` on your own computer). Never put it in the repository, in Vercel, or in a `VITE_` variable.
