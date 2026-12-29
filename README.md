@@ -18,6 +18,7 @@ A web app that reviews your code in two stages. You sign in, paste code or uploa
 - **Documentation generator:** a README-style document for your code, with preview, raw Markdown, copy and download.
 - **Refactoring ideas:** the AI can show up to 3 before/after code examples, with a Copy button.
 - **Leaderboard:** optional. Switch it on in your profile to appear in "Best average" and "Most improved". Only your name and scores are shown.
+- **Admin dashboard:** admins (set in the database) see usage numbers: users, reviews, languages, severities, reviews per day and a users table. Never any code.
 - **History dashboard:** stats, search, filters (language, score, AI reviewed), sorting, pagination and delete.
 - **Dashboard charts:** score over time and findings by severity (plain SVG, with a text version for screen readers).
 - **Light and dark themes:** a toggle in the sidebar, remembered in the browser.
