@@ -11,6 +11,7 @@ import { AiError, statusFor } from '../ai/errors.js'
 import { computeMetrics } from '../metrics/index.js'
 import { computeScore } from '../lib/score.js'
 import history from './history.js'
+import { notifyReviews } from '../lib/notify.js'
 import { aiLimiter, createLimiter } from '../middleware/limits.js'
 
 const router = Router()
@@ -101,6 +102,7 @@ router.post('/', createLimiter, async (req, res) => {
 
   await runStaticAnalysis({ id: review.id, code, language })
   res.status(201).json({ id: review.id })
+  notifyReviews(req.user.id, [review.id], 'static') // optional email, never waited for
 })
 
 // Save uploaded files: one project, one review per file
@@ -137,6 +139,7 @@ router.post('/upload', createLimiter, handleUpload, async (req, res) => {
   }
 
   res.status(201).json({ id: reviews[0].id, ids: reviews.map((r) => r.id) })
+  notifyReviews(req.user.id, reviews.map((r) => r.id), 'static') // one email for the whole upload
 })
 
 // Load one review, only if it belongs to this user. Returns null if not found.
@@ -271,6 +274,7 @@ router.post('/:id/ai', aiLimiter, async (req, res) => {
     const fresh = await loadReview(id, req.user.id)
     if (fresh?.score) await supabase.from('reviews').update({ overall_score: fresh.score.value }).eq('id', id)
     res.json(fresh)
+    notifyReviews(req.user.id, [id], 'ai')
   } catch (err) {
     console.error('AI review failed:', err)
     res.status(500).json({ error: 'Could not save the AI review' })
