@@ -1,4 +1,6 @@
 import * as espree from 'espree'
+import { parse as tsParse } from '@typescript-eslint/typescript-estree'
+import { visitorKeys as tsKeys } from '@typescript-eslint/visitor-keys'
 
 const FUNCTIONS = new Set(['FunctionDeclaration', 'FunctionExpression', 'ArrowFunctionExpression'])
 const LOOPS = new Set(['ForStatement', 'ForInStatement', 'ForOfStatement', 'WhileStatement', 'DoWhileStatement'])
@@ -53,8 +55,25 @@ function countLines(code, comments) {
 }
 
 export function jsMetrics(code) {
-  const ast = parse(code)
-  const keys = espree.VisitorKeys
+  return measure(parse(code), code, espree.VisitorKeys)
+}
+
+// TypeScript: the same measuring, with the TypeScript parser (tries plain TS first, then TSX)
+export function tsMetrics(code) {
+  let ast
+  try {
+    ast = tsParse(code, { loc: true, comment: true, jsx: false })
+  } catch (err) {
+    try {
+      ast = tsParse(code, { loc: true, comment: true, jsx: true })
+    } catch {
+      throw err
+    }
+  }
+  return measure(ast, code, tsKeys)
+}
+
+function measure(ast, code, keys) {
   const functions = []
   let classes = 0
   let fileDecisions = 0
