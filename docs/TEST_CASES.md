@@ -74,6 +74,11 @@ Sample inputs are in `docs/samples/`.
 | ADM-03 | Cannot make yourself admin | `PATCH /api/profile` with `is_admin: true` | Ignored. Still not an admin | `admin.test.js` |
 | ADM-04 | Admin numbers | Open Admin as an admin | Tiles, language/severity/per-day bars and a users table. No code is shown | `admin.test.js`, `admin.test.jsx` |
 
+| MAIL-01 | Email is optional | Run the server without `BREVO_API_KEY` | Everything works. The Profile switch is disabled and says email is not set up | `mail.test.js`, `day17.test.jsx` |
+| MAIL-02 | Test email | Profile, tick the switch, Save, click "Send me a test email" | A test email arrives (check spam). A wrong key or sender gives a clear message | `mail.test.js` |
+| MAIL-03 | Review email | With the switch on, create a review, then run the AI review | One email after each, with score, counts and a link. Nothing is sent when the switch is off | `mail.test.js` |
+| MAIL-04 | Limits | Create many reviews quickly | At most 20 emails an hour per person. The review itself is never slowed or broken by email | `mail.test.js` |
+
 ## 5. History dashboard
 
 | ID | Test | Steps | Expected result | Automated |
