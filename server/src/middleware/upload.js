@@ -12,7 +12,7 @@ const uploader = multer({
   fileFilter(req, file, cb) {
     const name = fixName(file.originalname)
     if (!LANG_BY_EXT[extOf(name)]) {
-      return cb(new UploadError(`"${name}" is not allowed. Upload .js, .jsx or .py files only`))
+      return cb(new UploadError(`"${name}" is not allowed. Upload source code files only (for example .js, .ts, .py, .java, .c, .cpp, .cs, .go, .php or .rs)`))
     }
     cb(null, true)
   },
