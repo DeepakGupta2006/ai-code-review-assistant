@@ -260,6 +260,7 @@ router.post('/:id/ai', aiLimiter, async (req, res) => {
           ran_at: new Date().toISOString(),
           strengths: result.strengths,
           improvements: result.improvements,
+          refactors: result.refactors,
           ...(review.docs ? { docs: review.docs } : {}),
         },
       })
