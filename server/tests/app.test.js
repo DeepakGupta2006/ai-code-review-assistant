@@ -94,8 +94,8 @@ describe('creating a review by pasting code', () => {
     assert.equal(db.projects[0].project_name, 'Untitled review')
   })
   const bad = [
-    ['no language', { code: CODE }, 'Choose JavaScript or Python'],
-    ['an unsupported language', { language: 'ruby', code: CODE }, 'Choose JavaScript or Python'],
+    ['no language', { code: CODE }, 'Choose a language from the list'],
+    ['an unsupported language', { language: 'cobol', code: CODE }, 'Choose a language from the list'],
     ['no code', { language: 'python' }, 'Please paste some code'],
     ['empty code', { language: 'python', code: '' }, 'Please paste some code'],
     ['only spaces', { language: 'python', code: '   \n  ' }, 'Please paste some code'],
@@ -141,7 +141,7 @@ describe('uploading files', () => {
   })
   const bad = [
     ['no files', [], 'Please choose at least one file'],
-    ['a .txt file', [['notes.txt', 'hello']], '"notes.txt" is not allowed. Upload .js, .jsx or .py files only'],
+    ['a .txt file', [['notes.txt', 'hello']], '"notes.txt" is not allowed. Upload source code files only (for example .js, .ts, .py, .java, .c, .cpp, .cs, .go, .php or .rs)'],
     ['a .exe file', [['virus.exe', 'MZ']], null],
     ['an empty file', [['empty.js', '']], '"empty.js" is empty'],
     ['a file of only spaces', [['blank.py', '  \n ']], '"blank.py" is empty'],
@@ -199,5 +199,25 @@ describe('the review lifecycle', () => {
     assert.equal((await request(app).delete(`/api/reviews/${id}`).set(A)).status, 200)
     assert.equal((await request(app).get(`/api/reviews/${id}`).set(A)).status, 404)
     assert.equal(db.projects.length + db.reviews.length + db.review_findings.length, 0)
+  })
+})
+
+describe('new languages through the API', () => {
+  const post = (code, language) => request(app).post('/api/reviews').set(A).send({ code, language })
+  for (const lang of ['typescript', 'java', 'c', 'cpp', 'csharp', 'go', 'php', 'rust']) {
+    it(`accepts pasted ${lang}`, async () => {
+      const res = await post('int x = 1;\n', lang)
+      assert.equal(res.status, 201, JSON.stringify(res.body))
+    })
+  }
+  it('upload picks the language from the new extensions', async () => {
+    const send = async (names) => {
+      const r = request(app).post('/api/reviews/upload').set(A)
+      for (const n of names) r.attach('files', Buffer.from('int x = 1;\n'), n)
+      return r
+    }
+    assert.equal((await send(['a.ts', 'B.java', 'c.c', 'd.cpp'])).status, 201)
+    assert.equal((await send(['e.cs', 'f.go', 'g.php', 'h.rs'])).status, 201)
+    assert.deepEqual(db.reviews.map((x) => x.language).sort(), ['c', 'cpp', 'csharp', 'go', 'java', 'php', 'rust', 'typescript'])
   })
 })
