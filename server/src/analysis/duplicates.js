@@ -3,10 +3,11 @@ import { join } from 'node:path'
 import { getJscpdReport } from 'jscpd'
 import { ToolError, withTempDir } from './exec.js'
 import { RULE_HELP } from './rules.js'
+import { LANGUAGES } from '../lib/languages.js'
 
 // Finds repeated blocks inside one file with jscpd
 export async function runDuplicates(code, language) {
-  const file = language === 'python' ? 'submission.py' : 'submission.js'
+  const file = LANGUAGES[language]?.file || 'submission.js'
   return withTempDir(async (dir) => {
     await writeFile(join(dir, file), code)
     let report
