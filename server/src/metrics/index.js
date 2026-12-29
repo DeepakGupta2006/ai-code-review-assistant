@@ -1,5 +1,7 @@
-import { jsMetrics } from './js.js'
+import { jsMetrics, tsMetrics } from './js.js'
 import { pythonMetrics } from './python.js'
+import { genericMetrics } from './generic.js'
+import { LANGUAGES } from '../lib/languages.js'
 import { findSmells } from '../smells.js'
 
 const round1 = (n) => Math.round(n * 10) / 10
@@ -7,7 +9,12 @@ const round1 = (n) => Math.round(n * 10) / 10
 // Measures a file and finds code smells. Throws if the file cannot be parsed
 // (the static tools already report a syntax error in that case).
 export async function computeMetrics({ code, language }) {
-  const raw = language === 'python' ? await pythonMetrics(code) : jsMetrics(code)
+  const engine = LANGUAGES[language]?.engine
+  let raw
+  if (engine === 'python') raw = await pythonMetrics(code)
+  else if (engine === 'ts') raw = tsMetrics(code)
+  else if (engine === 'generic') raw = genericMetrics(code, language)
+  else raw = jsMetrics(code)
   const { functions, classes, fileComplexity, loc } = raw
 
   const complexities = functions.map((f) => f.complexity)
