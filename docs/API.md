@@ -56,7 +56,7 @@ Body:
 
 | Field | Rules |
 |-------|-------|
-| `language` | `javascript` or `python` |
+| `language` | `javascript`, `typescript`, `python`, `java`, `c`, `cpp`, `csharp`, `go`, `php` or `rust` |
 | `code` | text, at most 100,000 characters and 1,000 lines, not empty |
 | `projectName` | optional, at most 80 characters. Empty becomes `Untitled review` |
 
@@ -77,7 +77,7 @@ Returns **`201`** `{ "id": "<first review id>", "ids": ["<id>", "..."] }`.
 | Query | Values | Default |
 |-------|--------|---------|
 | `q` | search text (file name, project name, AI summary), max 60 characters | none |
-| `language` | `all`, `javascript`, `python` | `all` |
+| `language` | `all` or any language id listed above | `all` |
 | `grade` | `all`, `excellent` (90-100), `good` (75-89), `needs_work` (50-74), `poor` (0-49) | `all` |
 | `ai` | `all`, `yes` (AI review done) | `all` |
 | `sort` | `newest`, `oldest`, `score_high`, `score_low` | `newest` |
