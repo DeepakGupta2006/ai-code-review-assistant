@@ -38,7 +38,7 @@ await t('cleanSearch removes everything that could break a filter', () => {
 })
 await t('parseListQuery: bad values fall back to defaults; arrays use the first value', () => {
   assert.deepEqual(parseListQuery({}), { q: '', language: 'all', grade: 'all', ai: 'all', sort: 'newest', page: 1, pageSize: 10 })
-  const f = parseListQuery({ language: 'rust', grade: 'x', ai: 'maybe', sort: 'random', page: '-3', pageSize: '999', q: 'a' })
+  const f = parseListQuery({ language: 'cobol', grade: 'x', ai: 'maybe', sort: 'random', page: '-3', pageSize: '999', q: 'a' })
   assert.deepEqual(f, { q: 'a', language: 'all', grade: 'all', ai: 'all', sort: 'newest', page: 1, pageSize: 10 })
   assert.equal(parseListQuery({ page: 'abc' }).page, 1); assert.equal(parseListQuery({ page: '2.5' }).page, 1)
   assert.equal(parseListQuery({ language: ['python', 'javascript'] }).language, 'python')
