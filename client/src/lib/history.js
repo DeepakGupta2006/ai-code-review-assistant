@@ -1,9 +1,10 @@
 // Helpers for the dashboard (history list)
+import { LANGUAGES } from './languages'
 
 export const PAGE_SIZE = 10
 export const DEFAULTS = { q: '', language: 'all', grade: 'all', ai: 'all', sort: 'newest', page: 1 }
 
-export const LANGUAGE_OPTIONS = [['all', 'All languages'], ['javascript', 'JavaScript'], ['python', 'Python']]
+export const LANGUAGE_OPTIONS = [['all', 'All languages'], ...LANGUAGES.map((l) => [l.id, l.label])]
 export const GRADE_OPTIONS = [
   ['all', 'Any score'],
   ['excellent', 'Excellent (90+)'],
