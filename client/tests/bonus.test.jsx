@@ -123,3 +123,34 @@ describe('sign-in errors', () => {
     shared.loginError = ''
   })
 })
+
+describe('languages', () => {
+  it('lists every language once, with file endings, a sample and a filter entry', async () => {
+    const { LANGUAGES, ALLOWED_EXTENSIONS, languageLabel } = await import('../src/lib/languages')
+    const { samples } = await import('../src/lib/samples')
+    const { LANGUAGE_OPTIONS } = await import('../src/lib/history')
+    expect(LANGUAGES.map((l) => l.id)).toEqual(['javascript', 'typescript', 'python', 'java', 'c', 'cpp', 'csharp', 'go', 'php', 'rust'])
+    for (const l of LANGUAGES) {
+      expect(samples[l.id], `sample for ${l.id}`).toBeTruthy()
+      expect(LANGUAGE_OPTIONS.some(([id]) => id === l.id)).toBe(true)
+    }
+    expect(new Set(ALLOWED_EXTENSIONS).size).toBe(ALLOWED_EXTENSIONS.length) // no ending belongs to two languages
+    expect(languageLabel('cpp')).toBe('C++')
+    expect(languageLabel('csharp')).toBe('C#')
+    expect(languageLabel('unknown')).toBe('unknown')
+  })
+
+  it('the upload box accepts the new file endings and rejects others', async () => {
+    const { default: FileUpload } = await import('../src/components/FileUpload')
+    const setFiles = vi.fn()
+    const setMessage = vi.fn()
+    const { container } = render(<FileUpload files={[]} setFiles={setFiles} setMessage={setMessage} />)
+    const input = container.querySelector('input[type=file]')
+    expect(input.getAttribute('accept')).toContain('.java')
+    expect(input.getAttribute('accept')).toContain('.rs')
+    const make = (name) => new File(['x = 1'], name, { type: 'text/plain' })
+    await userEvent.setup({ applyAccept: false }).upload(input, [make('Main.java'), make('a.rs'), make('notes.txt')])
+    expect(setFiles.mock.calls.at(-1)[0].map((f) => f.name)).toEqual(['Main.java', 'a.rs'])
+    expect(setMessage.mock.calls.at(-1)[0]).toMatch(/notes\.txt.*not allowed/)
+  })
+})
