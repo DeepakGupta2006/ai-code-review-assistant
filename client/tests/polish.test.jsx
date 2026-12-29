@@ -34,7 +34,7 @@ describe('ReviewRow naming', () => {
   it('an untitled upload is named after its file, and the file name is not repeated underneath', () => {
     show({ ...base, project_name: 'Untitled review', file_name: 'textures.js' })
     expect(screen.getByRole('link', { name: 'textures.js' })).toBeTruthy()
-    expect(screen.getByText(/^javascript · /)).toBeTruthy()
+    expect(screen.getByText(/^JavaScript · /)).toBeTruthy()
   })
   it('an untitled paste is called a snippet', () => {
     show({ ...base, project_name: 'Untitled review', file_name: null, language: 'python' })
@@ -43,7 +43,7 @@ describe('ReviewRow naming', () => {
   it('a named project keeps its name and shows the file underneath', () => {
     show({ ...base, project_name: 'Solar system', file_name: 'sun.js' })
     expect(screen.getByRole('link', { name: 'Solar system' })).toBeTruthy()
-    expect(screen.getByText(/sun\.js · javascript/)).toBeTruthy()
+    expect(screen.getByText(/sun\.js · JavaScript/)).toBeTruthy()
   })
 })
 
