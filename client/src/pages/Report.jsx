@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { api } from '../lib/api'
 import { filterFindings } from '../lib/findings'
+import { languageLabel } from '../lib/languages'
 import CodeViewer from '../components/CodeViewer'
 import FindingList from '../components/FindingList'
 import AiPanel from '../components/AiPanel'
@@ -103,7 +104,7 @@ function ReportView({ review, onChange }) {
       <h1 className="text-2xl font-bold">{reviewTitle(review)}</h1>
       <p className="mt-1 text-sm text-muted">
         {review.file_name ? `${review.file_name} · ` : ''}
-        {review.language} · saved {new Date(review.created_at).toLocaleString()}
+        {languageLabel(review.language)} · saved {new Date(review.created_at).toLocaleString()}
       </p>
 
       {review.files.length > 1 && (
