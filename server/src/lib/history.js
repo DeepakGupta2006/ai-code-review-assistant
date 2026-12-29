@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { gradeFor } from './score.js'
+import { LANGUAGE_IDS } from './languages.js'
 
 // Score ranges for the grade filter (same bands as the quality score)
 export const GRADE_RANGES = { excellent: [90, 100], good: [75, 89], needs_work: [50, 74], poor: [0, 49] }
@@ -22,7 +23,7 @@ const one = (v) => (Array.isArray(v) ? v[0] : v)
 // Reads ?q=&language=&grade=&ai=&sort=&page=&pageSize=. A wrong value falls back to the default, never an error.
 const listQuery = z.object({
   q: z.preprocess((v) => cleanSearch(one(v)), z.string()),
-  language: z.preprocess(one, z.enum(['all', 'javascript', 'python']).catch('all')),
+  language: z.preprocess(one, z.enum(['all', ...LANGUAGE_IDS]).catch('all')),
   grade: z.preprocess(one, z.enum(['all', ...Object.keys(GRADE_RANGES)]).catch('all')),
   ai: z.preprocess(one, z.enum(['all', 'yes']).catch('all')),
   sort: z.preprocess(one, z.enum(SORTS).catch('newest')),
