@@ -19,6 +19,7 @@ A web app that reviews your code in two stages. You sign in, paste code or uploa
 - **Refactoring ideas:** the AI can show up to 3 before/after code examples, with a Copy button.
 - **Leaderboard:** optional. Switch it on in your profile to appear in "Best average" and "Most improved". Only your name and scores are shown.
 - **Admin dashboard:** admins (set in the database) see usage numbers: users, reviews, languages, severities, reviews per day and a users table. Never any code.
+- **Email notifications (optional):** switch on in your profile to get one short email when a review or AI review finishes. Sent through the Brevo API. Off unless the server has the keys.
 - **History dashboard:** stats, search, filters (language, score, AI reviewed), sorting, pagination and delete.
 - **Dashboard charts:** score over time and findings by severity (plain SVG, with a text version for screen readers).
 - **Light and dark themes:** a toggle in the sidebar, remembered in the browser.
@@ -108,6 +109,9 @@ ai-code-review-assistant/
 | `SUPABASE_URL` | yes | Your project URL |
 | `SUPABASE_SECRET_KEY` | yes | The **secret** key. Server only, never in the client |
 | `GEMINI_API_KEY` | for AI | From Google AI Studio |
+| `BREVO_API_KEY` | for email | Brevo API key (optional). Without it, email is simply off |
+| `MAIL_FROM` | for email | The sender address you verified in Brevo |
+| `MAIL_FROM_NAME` | no | Sender name, default `AI Code Review` |
 | `GEMINI_MODEL` | no | Model name. Defaults to `gemini-3.5-flash-lite` |
 | `PORT` | no | Defaults to 5000 |
 | `CLIENT_ORIGIN` | in production | Website address(es) allowed to call the API, comma separated. Empty means allow all |
