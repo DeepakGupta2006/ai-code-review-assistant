@@ -27,7 +27,7 @@ Reply with ONE JSON object and nothing else (no markdown, no code fences):
 }
 Return at most 10 findings. Use the line numbers exactly as shown.`
 
-const LANG = { javascript: 'JavaScript', python: 'Python' }
+import { languageLabel } from '../lib/languages.js'
 
 export function numberLines(code) {
   return code
@@ -47,7 +47,7 @@ export function describeStatic(findings, limit = 40) {
 
 export function buildPrompt({ code, language, staticFindings }) {
   const lines = code.split('\n').length
-  return `Language: ${LANG[language] || language}
+  return `Language: ${languageLabel(language)}
 Lines: ${lines}
 
 Findings already reported by static analysis (do not repeat these):
