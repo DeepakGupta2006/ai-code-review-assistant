@@ -1,6 +1,8 @@
 import { MAX_LINES } from './schemas.js'
 
-export const LANG_BY_EXT = { '.js': 'javascript', '.jsx': 'javascript', '.py': 'python' }
+import { LANG_BY_EXT } from './languages.js'
+
+export { LANG_BY_EXT }
 
 export function extOf(name) {
   const i = name.lastIndexOf('.')
