@@ -3,13 +3,24 @@ import { runPrettier } from './prettier.js'
 import { runPylint } from './pylint.js'
 import { runBandit } from './bandit.js'
 import { runDuplicates } from './duplicates.js'
+import { runEslintTs } from './eslint-ts.js'
+import { runPatterns } from './patterns.js'
+import { runCppcheck } from './cppcheck.js'
 
 export const MAX_FINDINGS = 200
 export const RANK = { critical: 0, high: 1, medium: 2, low: 3, info: 4 }
 
 const TOOLS = {
   javascript: [['eslint', runEslint], ['prettier', runPrettier], ['jscpd', runDuplicates]],
+  typescript: [['eslint', runEslintTs], ['prettier', runPrettier], ['jscpd', runDuplicates]],
   python: [['pylint', runPylint], ['bandit', runBandit], ['jscpd', runDuplicates]],
+  java: [['built-in rules', runPatterns], ['jscpd', runDuplicates]],
+  c: [['cppcheck', runCppcheck], ['built-in rules', runPatterns], ['jscpd', runDuplicates]],
+  cpp: [['cppcheck', runCppcheck], ['built-in rules', runPatterns], ['jscpd', runDuplicates]],
+  csharp: [['built-in rules', runPatterns], ['jscpd', runDuplicates]],
+  go: [['built-in rules', runPatterns], ['jscpd', runDuplicates]],
+  php: [['built-in rules', runPatterns], ['jscpd', runDuplicates]],
+  rust: [['built-in rules', runPatterns], ['jscpd', runDuplicates]],
 }
 
 const REASONS = {
