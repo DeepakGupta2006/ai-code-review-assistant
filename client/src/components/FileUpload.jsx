@@ -1,4 +1,6 @@
-const ALLOWED = ['.js', '.jsx', '.py']
+import { ALLOWED_EXTENSIONS as ALLOWED } from '../lib/languages'
+
+const ACCEPT = ALLOWED.join(',')
 const MAX_FILES = 5
 const MAX_BYTES = 200 * 1024
 
@@ -8,7 +10,7 @@ export default function FileUpload({ files, setFiles, setMessage }) {
     const problems = []
     for (const f of list) {
       const ext = f.name.includes('.') ? f.name.slice(f.name.lastIndexOf('.')).toLowerCase() : ''
-      if (!ALLOWED.includes(ext)) problems.push(`"${f.name}" is not allowed. Use .js, .jsx or .py files.`)
+      if (!ALLOWED.includes(ext)) problems.push(`"${f.name}" is not allowed. Use a source code file such as .js, .ts, .py, .java, .c, .cpp, .cs, .go, .php or .rs.`)
       else if (f.size === 0) problems.push(`"${f.name}" is empty.`)
       else if (f.size > MAX_BYTES) problems.push(`"${f.name}" is bigger than 200 KB.`)
       else if (next.some((x) => x.name === f.name && x.size === f.size)) continue
@@ -32,11 +34,11 @@ export default function FileUpload({ files, setFiles, setMessage }) {
         className="block cursor-pointer rounded-md border border-dashed border-line p-10 text-center text-muted hover:bg-surface"
       >
         Drag files here or click to choose
-        <span className="mt-1 block text-xs">.js, .jsx or .py · up to {MAX_FILES} files · 200 KB each</span>
+        <span className="mt-1 block text-xs">JavaScript, TypeScript, Python, Java, C, C++, C#, Go, PHP or Rust · up to {MAX_FILES} files · 200 KB each</span>
         <input
           type="file"
           multiple
-          accept=".js,.jsx,.py"
+          accept={ACCEPT}
           className="hidden"
           onChange={(e) => {
             addFiles([...e.target.files])
