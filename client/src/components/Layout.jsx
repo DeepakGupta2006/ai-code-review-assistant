@@ -1,6 +1,7 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
+import { api } from '../lib/api'
 import ThemeToggle from './ThemeToggle'
 
 const links = [
@@ -17,6 +18,16 @@ export default function Layout() {
   const { pathname } = useLocation()
   const main = useRef(null)
   const first = useRef(true)
+  const [isAdmin, setIsAdmin] = useState(false)
+
+  // The Admin link is only shown to admins (the server checks again on every admin request)
+  useEffect(() => {
+    let alive = true
+    api('/api/profile')
+      .then((p) => alive && setIsAdmin(Boolean(p.is_admin)))
+      .catch(() => {})
+    return () => { alive = false }
+  }, [])
 
   // After you move to another page, put keyboard focus at the top of it (and let screen readers start there)
   useEffect(() => {
@@ -38,7 +49,7 @@ export default function Layout() {
       <aside className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-line p-3 md:w-56 md:flex-none md:flex-col md:items-stretch md:gap-2 md:border-b-0 md:border-r md:p-4">
         <p className="mr-2 font-bold md:mb-4 md:mr-0 md:text-lg">AI Code Review</p>
         <nav aria-label="Main" className="order-last flex w-full flex-wrap gap-1 md:order-none md:w-auto md:flex-1 md:flex-col md:gap-2">
-          {links.map((l) => (
+          {[...links, ...(isAdmin ? [{ to: '/admin', label: 'Admin' }] : [])].map((l) => (
             <NavLink key={l.to} to={l.to} end={l.end} className={linkClass}>
               {l.label}
             </NavLink>
