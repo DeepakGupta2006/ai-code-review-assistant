@@ -11,7 +11,7 @@ A web app that reviews your code in two stages. You sign in, paste code or uploa
 
 - **Accounts:** sign up, log in, log out, forgot and reset password, edit your profile (Supabase Auth).
 - **Submit code:** paste code, or upload up to 5 `.js`, `.jsx` or `.py` files (200 KB and 1000 lines each).
-- **Static analysis:** ESLint (with security rules), Prettier and jscpd (duplicate code) for JavaScript. Pylint, Bandit and jscpd for Python. Results are turned into findings with a severity, a plain explanation and a suggested fix.
+- **Static analysis:** ESLint (with security rules), Prettier and jscpd (duplicate code) for JavaScript and TypeScript. Pylint, Bandit and jscpd for Python. cppcheck plus built-in rules for C and C++. Built-in rules plus jscpd for Java, C#, Go, PHP and Rust. Ten languages in total. Results are turned into findings with a severity, a plain explanation and a suggested fix.
 - **Complexity metrics and code smells:** lines of code, functions, classes, cyclomatic complexity, nesting depth, function length and parameter count. Anything over the limits becomes a "code smell" finding.
 - **Quality score:** 0 to 100 with a grade (Excellent, Good, Needs work, Poor) and a visible calculation.
 - **AI review:** a summary, strengths, improvements and extra findings, marked with an AI badge. Runs only when you click the button.
@@ -32,7 +32,7 @@ flowchart LR
   U[Browser: React app] -->|Bearer token| API[Express API on Render]
   API -->|verify token, read and write| DB[(Supabase Postgres and Auth)]
   API -->|1. static tools| T[ESLint, Prettier, Pylint, Bandit, jscpd]
-  API -->|2. metrics| M[espree for JS, Python ast for Python]
+  API -->|2. metrics| M[espree / typescript-estree for JS and TS, Python ast for Python, a bracket-aware scanner for the other languages]
   API -.->|3. on request| G[Google Gemini]
 ```
 
@@ -47,7 +47,7 @@ flowchart LR
 | Frontend | React 19, Vite, Tailwind CSS 4 (custom "Midnight and Mint" palette), React Router, Monaco editor, react-markdown |
 | Backend | Node 22, Express 5, Multer (uploads), Zod (validation), express-rate-limit |
 | Database and auth | Supabase (PostgreSQL and Supabase Auth) |
-| Analysis | ESLint, Prettier, jscpd, espree, Pylint, Bandit, Python `ast` |
+| Analysis | ESLint, Prettier, jscpd, espree, Pylint, Bandit, Python `ast`, cppcheck, typescript-eslint |
 | AI | Google Gemini (REST API) |
 | Tests | Vitest, Supertest, Testing Library |
 | Hosting | Vercel (frontend), Render (backend, Docker), Supabase (database) |
@@ -72,7 +72,7 @@ ai-code-review-assistant/
 │   └── tests/              Vitest + Supertest tests (fake Supabase and Gemini)
 ├── supabase/schema.sql     Database tables, security and indexes
 ├── docs/                   API, database, deployment, test cases, demo script
-└── Dockerfile              Backend image (Node + Python + Pylint + Bandit)
+└── Dockerfile              Backend image (Node + Python + Pylint + Bandit + cppcheck)
 ```
 
 ## Run it on your computer
@@ -149,7 +149,7 @@ No internet or database is needed, because Supabase and Gemini are replaced by f
 
 ## Known limits
 
-- Only JavaScript and Python are supported.
+- Ten languages are supported (JavaScript, TypeScript, Python, Java, C, C++, C#, Go, PHP, Rust). For Java, C#, Go, PHP and Rust the static stage uses a lighter set of built-in rules, not the language's own full linter, so the AI review matters more there.
 - The AI review depends on the Gemini API. On Google's free tier, prompts may be used to improve their products, so do not submit private code.
 - On the free hosting plans the backend sleeps after 15 minutes without use and takes about a minute to wake up. Supabase free projects pause after a week of no activity.
 - Rate limit counters are kept in memory, so they reset when the server restarts.
