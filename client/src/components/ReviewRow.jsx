@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { GRADE_TEXT, formatDate } from '../lib/history'
 import { reviewTitle } from '../lib/reviewTitle'
+import { languageLabel } from '../lib/languages'
 
 const COUNT_STYLE = { critical: 'text-danger', high: 'text-danger', medium: 'text-accent', low: 'text-muted' }
 
@@ -33,7 +34,7 @@ export default function ReviewRow({ item, onDelete }) {
           </Link>
           <p className="mt-1 text-sm text-muted">
             {item.file_name && item.file_name !== title && `${item.file_name} · `}
-            {item.language} · {formatDate(item.created_at)}
+            {languageLabel(item.language)} · {formatDate(item.created_at)}
           </p>
           {item.snippet && <p className="mt-2 text-sm">{item.snippet}…</p>}
           <p className="mt-3 flex flex-wrap items-center gap-2 text-xs">
