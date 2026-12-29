@@ -40,10 +40,10 @@ No login. Returns `{ "ok": true }`. Used by Render to check the server.
 ## Profile
 
 ### `GET /api/profile`
-Returns `{ "name": "Deepak", "email": "a@b.com", "created_at": "...", "show_on_leaderboard": false, "is_admin": false }`. `is_admin` can only be changed in the database, never through the API.
+Returns `{ "name": "Deepak", "email": "a@b.com", "created_at": "...", "show_on_leaderboard": false, "is_admin": false, "email_notifications": false, "mail_available": true }`. `is_admin` can only be changed in the database, never through the API.
 
 ### `PATCH /api/profile`
-Body `{ "name": "New name" }`. The name is trimmed and must be 1 to 60 characters, otherwise `400 Name must be 1 to 60 characters`. Optional `"showOnLeaderboard": true|false` switches the leaderboard opt-in (anything else is `400`). Returns the updated profile.
+Body `{ "name": "New name" }`. The name is trimmed and must be 1 to 60 characters, otherwise `400 Name must be 1 to 60 characters`. Optional `"emailNotifications": true|false` (opt in to emails) and `"showOnLeaderboard": true|false` switches the leaderboard opt-in (anything else is `400`). Returns the updated profile.
 
 ## Creating reviews
 
@@ -134,6 +134,9 @@ Returns the dashboard numbers and chart data:
 - `static` is `{ "error": true }` and `score` is `null` if the analysis itself failed. `complexity` has `ok: false` and a reason if the code has a syntax error.
 - `ai` is `null` until an AI review has run. Afterwards it is `{ "status": "done" | "failed", "model", "ran_at", "summary", "strengths": [], "improvements": [], "error"? }`.
 - `docs` is `null` until generated, then `{ "markdown", "model", "generated_at" }`.
+
+### `POST /api/profile/test-email`
+Sends one test email to your own address. `503` if the server has no email keys, `429` after 3 in an hour, `502` if the email service refuses the message.
 
 ## AI features
 
