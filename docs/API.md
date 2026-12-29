@@ -40,10 +40,10 @@ No login. Returns `{ "ok": true }`. Used by Render to check the server.
 ## Profile
 
 ### `GET /api/profile`
-Returns `{ "name": "Deepak", "email": "a@b.com", "created_at": "..." }`.
+Returns `{ "name": "Deepak", "email": "a@b.com", "created_at": "...", "show_on_leaderboard": false }`.
 
 ### `PATCH /api/profile`
-Body `{ "name": "New name" }`. The name is trimmed and must be 1 to 60 characters, otherwise `400 Name must be 1 to 60 characters`. Returns the updated profile.
+Body `{ "name": "New name" }`. The name is trimmed and must be 1 to 60 characters, otherwise `400 Name must be 1 to 60 characters`. Optional `"showOnLeaderboard": true|false` switches the leaderboard opt-in (anything else is `400`). Returns the updated profile.
 
 ## Creating reviews
 
@@ -138,7 +138,7 @@ Returns the dashboard numbers and chart data:
 ## AI features
 
 ### `POST /api/reviews/:id/ai`
-No body. Sends the code to Gemini, saves the summary, strengths, improvements and AI findings (replacing any earlier AI findings) and returns the **same shape as `GET /api/reviews/:id`**. If the AI fails, earlier results are kept and one of these is returned:
+No body. Sends the code to Gemini, saves the summary, strengths, improvements, up to 3 refactoring ideas (`ai.refactors`: `title`, `line_number`, `why`, `before`, `after`) and AI findings (replacing any earlier AI findings) and returns the **same shape as `GET /api/reviews/:id`**. If the AI fails, earlier results are kept and one of these is returned:
 
 | Status | Message meaning |
 |--------|-----------------|
@@ -149,6 +149,13 @@ No body. Sends the code to Gemini, saves the summary, strengths, improvements an
 
 ### `POST /api/reviews/:id/docs`
 No body. Generates README-style Markdown for the code, saves it and returns the same full report shape with `docs` filled in. Same errors as above. It shares one limit and one "running" lock with the AI review.
+
+## Leaderboard
+
+### `GET /api/leaderboard`
+Needs login. Lists only people who switched on "Show me on the leaderboard". Returns
+`{ "average": [...], "improved": [...], "minForAverage": 3, "minForImproved": 6, "players": 4 }`.
+Each row is `{ rank, name, reviews, average, best, improvement, you }`. `average` needs at least 3 scored reviews. `improved` needs at least 6 and compares the first 3 scores with the latest 3 (only positive changes are listed). At most 20 rows each. Email addresses and code are never returned.
 
 ## Deleting
 
