@@ -11,6 +11,7 @@ import NewReview from './pages/NewReview'
 import Report from './pages/Report'
 import Profile from './pages/Profile'
 import Leaderboard from './pages/Leaderboard'
+import Admin from './pages/Admin'
 import NotFound from './pages/NotFound'
 
 export default function App() {
@@ -43,6 +44,7 @@ export default function App() {
           <Route path="/new" element={<NewReview />} />
           <Route path="/reviews/:id" element={<Report />} />
           <Route path="/leaderboard" element={<Leaderboard />} />
+          <Route path="/admin" element={<Admin />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="*" element={<NotFound />} />
         </Route>
