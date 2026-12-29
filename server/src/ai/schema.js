@@ -27,9 +27,20 @@ export const aiFinding = z.object({
   suggested_fix: text(800).catch(''),
 })
 
+// A before/after refactoring example. Code is kept as written, only shortened if it is too long.
+const code = (max) => z.string().transform((s) => s.replace(/\s+$/, '').slice(0, max))
+export const aiRefactor = z.object({
+  title: text(120).refine((s) => s.length > 0),
+  line_number: z.number().int().nullable().catch(null),
+  why: text(400).catch(''),
+  before: code(1500).refine((s) => s.trim().length > 0),
+  after: code(1500).refine((s) => s.trim().length > 0),
+})
+
 export const aiResult = z.object({
   summary: text(700).refine((s) => s.length > 0, 'The AI gave no summary'),
   strengths: list(5, 300),
   improvements: list(8, 400),
   findings: z.array(z.unknown()).catch([]),
+  refactors: z.array(z.unknown()).catch([]),
 })
