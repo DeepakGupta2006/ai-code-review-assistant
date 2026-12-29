@@ -6,6 +6,7 @@ import ThemeToggle from './ThemeToggle'
 const links = [
   { to: '/', label: 'Dashboard', end: true },
   { to: '/new', label: 'New review' },
+  { to: '/leaderboard', label: 'Leaderboard' },
   { to: '/profile', label: 'Profile' },
 ]
 
