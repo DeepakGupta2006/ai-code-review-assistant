@@ -1,7 +1,7 @@
 import { callGemini } from './gemini.js'
 import { AiError } from './errors.js'
 import { SYSTEM_PROMPT, buildPrompt } from './prompt.js'
-import { aiFinding, aiResult } from './schema.js'
+import { aiFinding, aiRefactor, aiResult } from './schema.js'
 
 // Stage 2 of the review: ask the AI, check the answer, and clean it up.
 // `call` can be replaced in tests.
@@ -27,5 +27,17 @@ export async function runAiReview({ code, language, staticFindings }, call = cal
     if (findings.length === 10) break
   }
 
-  return { summary, strengths, improvements, findings, model }
+  // Refactoring examples: a bad one is dropped, it never fails the whole review
+  const refactors = []
+  for (const raw of parsed.data.refactors) {
+    const r = aiRefactor.safeParse(raw)
+    if (!r.success) continue
+    const item = r.data
+    if (item.before.trim() === item.after.trim()) continue // nothing changed, so it is not a refactoring
+    if (item.line_number !== null && (item.line_number < 1 || item.line_number > lineCount)) item.line_number = null
+    refactors.push(item)
+    if (refactors.length === 3) break
+  }
+
+  return { summary, strengths, improvements, refactors, findings, model }
 }
