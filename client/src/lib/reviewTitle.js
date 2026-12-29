@@ -1,5 +1,6 @@
 export const DEFAULT_NAME = 'Untitled review'
-const LANGUAGE_NAME = { javascript: 'JavaScript', python: 'Python' }
+import { LANGUAGE_NAME } from './languages'
+
 
 // A useful name for a review. Pasted code has no project name, so fall back to the file name,
 // and then to something like "Python snippet" instead of a wall of "Untitled review".
