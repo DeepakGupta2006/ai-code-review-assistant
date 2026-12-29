@@ -6,6 +6,8 @@ export default function Profile() {
   const [profile, setProfile] = useState(null)
   const [name, setName] = useState('')
   const [onBoard, setOnBoard] = useState(false)
+  const [notify, setNotify] = useState(false)
+  const [testing, setTesting] = useState(false)
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
   useDocumentTitle('Profile')
@@ -16,6 +18,7 @@ export default function Profile() {
         setProfile(p)
         setName(p.name || '')
         setOnBoard(Boolean(p.show_on_leaderboard))
+        setNotify(Boolean(p.email_notifications))
       })
       .catch((err) => setMessage(err.message))
   }, [])
@@ -25,13 +28,25 @@ export default function Profile() {
     setBusy(true)
     setMessage('')
     try {
-      const updated = await api('/api/profile', { method: 'PATCH', body: JSON.stringify({ name, showOnLeaderboard: onBoard }) })
+      const updated = await api('/api/profile', { method: 'PATCH', body: JSON.stringify({ name, showOnLeaderboard: onBoard, emailNotifications: notify }) })
       setProfile(updated)
       setMessage('Saved.')
     } catch (err) {
       setMessage(err.message)
     }
     setBusy(false)
+  }
+
+  async function sendTest() {
+    setTesting(true)
+    setMessage('')
+    try {
+      await api('/api/profile/test-email', { method: 'POST' })
+      setMessage(`Test email sent to ${profile.email}. Check your inbox and spam folder.`)
+    } catch (err) {
+      setMessage(err.message)
+    }
+    setTesting(false)
   }
 
   if (!profile) return <p className="text-muted">{message || 'Loading...'}</p>
@@ -61,6 +76,30 @@ export default function Profile() {
             <span className="block text-xs">Others will see your name, average score and number of reviews. Never your code or email. Off by default.</span>
           </span>
         </label>
+        <div className="text-sm text-muted">
+          <label className="flex items-start gap-2">
+            <input
+              type="checkbox"
+              checked={notify}
+              disabled={!profile.mail_available}
+              onChange={(e) => setNotify(e.target.checked)}
+              className="mt-1"
+            />
+            <span>
+              Email me when a review is finished
+              <span className="block text-xs">
+                {profile.mail_available
+                  ? 'One short email with the score and a link. Off by default.'
+                  : 'Not available yet: email is not set up on the server.'}
+              </span>
+            </span>
+          </label>
+          {profile.mail_available && (
+            <button type="button" onClick={sendTest} disabled={testing} className="mt-2 text-xs underline hover:text-ink disabled:opacity-50">
+              {testing ? 'Sending...' : 'Send me a test email'}
+            </button>
+          )}
+        </div>
         <button disabled={busy} className="rounded-md bg-brand text-on-brand hover:bg-brand-strong px-4 py-2 font-semibold disabled:opacity-50">
           {busy ? 'Saving...' : 'Save'}
         </button>
