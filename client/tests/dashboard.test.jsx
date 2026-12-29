@@ -50,7 +50,7 @@ describe('history helpers', () => {
   it('reads filters from the address and ignores nonsense', () => {
     const f = filtersFromParams(new URLSearchParams('q=solar&language=python&grade=poor&ai=yes&sort=score_low&page=3'))
     expect(f).toEqual({ q: 'solar', language: 'python', grade: 'poor', ai: 'yes', sort: 'score_low', page: 3 })
-    expect(filtersFromParams(new URLSearchParams('language=rust&grade=x&ai=no&sort=random&page=-2&q=' + 'a'.repeat(100)))).toEqual({ q: 'a'.repeat(60), language: 'all', grade: 'all', ai: 'all', sort: 'newest', page: 1 })
+    expect(filtersFromParams(new URLSearchParams('language=cobol&grade=x&ai=no&sort=random&page=-2&q=' + 'a'.repeat(100)))).toEqual({ q: 'a'.repeat(60), language: 'all', grade: 'all', ai: 'all', sort: 'newest', page: 1 })
     expect(filtersFromParams(new URLSearchParams('page=abc')).page).toBe(1)
     expect(filtersFromParams(new URLSearchParams('')).page).toBe(1)
   })
@@ -76,7 +76,7 @@ describe('Dashboard', () => {
     expect(r1.getByText('high 1')).toBeTruthy(); expect(r1.getByText('medium 2')).toBeTruthy(); expect(r1.queryByText(/^low/)).toBeNull()
     expect(r1.getByText('AI reviewed')).toBeTruthy(); expect(r1.getByText('Docs')).toBeTruthy()
     expect(r1.getByText(/A careful texture generator…/)).toBeTruthy()
-    expect(r1.getByText(/file1\.js · javascript/)).toBeTruthy()
+    expect(r1.getByText(/file1\.js · JavaScript/)).toBeTruthy()
     expect(r1.getByRole('link', { name: 'Project 1' }).getAttribute('href')).toBe('/reviews/id-1')
     const r2 = within(rows[1]); expect(r2.getByText('No score')).toBeTruthy(); expect(r2.getByText('No findings')).toBeTruthy()
     expect(screen.getByText('Showing 1 to 2 of 2 reviews')).toBeTruthy()
