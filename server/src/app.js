@@ -4,6 +4,8 @@ import { supabase } from './lib/supabase.js'
 import { requireAuth } from './middleware/auth.js'
 import reviews from './routes/reviews.js'
 import leaderboard from './routes/leaderboard.js'
+import admin from './routes/admin.js'
+import { requireAdmin } from './middleware/admin.js'
 import { apiLimiter } from './middleware/limits.js'
 
 const app = express()
@@ -26,7 +28,7 @@ app.use('/api', apiLimiter)
 app.get('/api/profile', requireAuth, async (req, res) => {
   const { data, error } = await supabase
     .from('profiles')
-    .select('name, email, created_at, show_on_leaderboard')
+    .select('name, email, created_at, show_on_leaderboard, is_admin')
     .eq('id', req.user.id)
     .single()
   if (error) return res.status(500).json({ error: 'Could not load profile' })
@@ -47,7 +49,7 @@ app.patch('/api/profile', requireAuth, async (req, res) => {
     .from('profiles')
     .update(update)
     .eq('id', req.user.id)
-    .select('name, email, created_at, show_on_leaderboard')
+    .select('name, email, created_at, show_on_leaderboard, is_admin')
     .single()
   if (error) return res.status(500).json({ error: 'Could not save profile' })
   res.json(data)
@@ -55,6 +57,7 @@ app.patch('/api/profile', requireAuth, async (req, res) => {
 
 app.use('/api/reviews', requireAuth, reviews)
 app.use('/api/leaderboard', requireAuth, leaderboard)
+app.use('/api/admin', requireAuth, requireAdmin, admin)
 
 // Catch-all error handler (bad JSON, body too large, unexpected errors)
 app.use((err, req, res, next) => {
