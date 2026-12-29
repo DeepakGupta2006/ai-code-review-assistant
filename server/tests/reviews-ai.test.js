@@ -187,3 +187,35 @@ await t('old review without ai -> ai is null', async () => {
 })
 
 afterAll(() => server?.close())
+
+await t('refactors: saved with before/after, junk and unchanged ones dropped, at most 3', async () => {
+  const r = seed('user-a')
+  geminiQueue = [ok({
+    ...GOOD,
+    refactors: [
+      { title: 'Use const', line_number: 1, why: 'It cannot be reassigned.', before: 'var a = 1', after: 'const a = 1' },
+      { title: 'Same code', line_number: 1, why: 'x', before: 'let b = 2', after: 'let b = 2  ' },
+      { title: '', line_number: 1, why: 'x', before: 'a', after: 'b' },
+      { title: 'No after', before: 'a' },
+      'junk',
+      { title: 'Bad line', line_number: 999, why: '', before: 'x()', after: 'y()' },
+      { title: 'Third', line_number: null, why: 'z', before: 'c', after: 'd' },
+      { title: 'Fourth', line_number: null, why: 'z', before: 'e', after: 'f' },
+    ],
+  })]
+  const res = await post(r.id)
+  assert.equal(res.status, 200)
+  const ref = res.body.ai.refactors
+  assert.deepEqual(ref.map((x) => x.title), ['Use const', 'Bad line', 'Third'])
+  assert.equal(ref[0].before, 'var a = 1'); assert.equal(ref[0].after, 'const a = 1')
+  assert.equal(ref[1].line_number, null)
+  const g = await get(r.id); assert.equal(g.body.ai.refactors.length, 3)
+})
+
+await t('refactors: missing or wrong type is fine, review still works', async () => {
+  const r = seed('user-a'); geminiQueue = [ok({ ...GOOD, refactors: 'nope' })]
+  const res = await post(r.id)
+  assert.equal(res.status, 200); assert.deepEqual(res.body.ai.refactors, [])
+  const r2 = seed('user-a'); geminiQueue = [ok(GOOD)]
+  assert.deepEqual((await post(r2.id)).body.ai.refactors, [])
+})
