@@ -64,3 +64,6 @@ alter table profiles add column if not exists show_on_leaderboard boolean not nu
 -- Make yourself an admin by running, with your own email:
 --   update profiles set is_admin = true where email = 'your-email@example.com';
 alter table profiles add column if not exists is_admin boolean not null default false;
+
+-- Day 19: email notifications opt-in (safe to run more than once). Off by default.
+alter table profiles add column if not exists email_notifications boolean not null default false;
