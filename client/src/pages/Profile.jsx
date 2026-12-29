@@ -5,6 +5,7 @@ import { useDocumentTitle } from '../lib/title'
 export default function Profile() {
   const [profile, setProfile] = useState(null)
   const [name, setName] = useState('')
+  const [onBoard, setOnBoard] = useState(false)
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
   useDocumentTitle('Profile')
@@ -14,6 +15,7 @@ export default function Profile() {
       .then((p) => {
         setProfile(p)
         setName(p.name || '')
+        setOnBoard(Boolean(p.show_on_leaderboard))
       })
       .catch((err) => setMessage(err.message))
   }, [])
@@ -23,7 +25,7 @@ export default function Profile() {
     setBusy(true)
     setMessage('')
     try {
-      const updated = await api('/api/profile', { method: 'PATCH', body: JSON.stringify({ name }) })
+      const updated = await api('/api/profile', { method: 'PATCH', body: JSON.stringify({ name, showOnLeaderboard: onBoard }) })
       setProfile(updated)
       setMessage('Saved.')
     } catch (err) {
@@ -51,6 +53,13 @@ export default function Profile() {
         <label className="block text-sm text-muted">
           Email
           <input value={profile.email} disabled className="mt-1 w-full rounded-md bg-surface p-2 text-muted/60" />
+        </label>
+        <label className="flex items-start gap-2 text-sm text-muted">
+          <input type="checkbox" checked={onBoard} onChange={(e) => setOnBoard(e.target.checked)} className="mt-1" />
+          <span>
+            Show me on the leaderboard
+            <span className="block text-xs">Others will see your name, average score and number of reviews. Never your code or email. Off by default.</span>
+          </span>
         </label>
         <button disabled={busy} className="rounded-md bg-brand text-on-brand hover:bg-brand-strong px-4 py-2 font-semibold disabled:opacity-50">
           {busy ? 'Saving...' : 'Save'}
