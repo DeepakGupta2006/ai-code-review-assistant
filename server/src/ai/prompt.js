@@ -14,6 +14,15 @@ Reply with ONE JSON object and nothing else (no markdown, no code fences):
   "summary": "2-4 sentences on the overall quality of the code",
   "strengths": ["up to 3 short things done well"],
   "improvements": ["up to 5 short, practical suggestions for readability, best practices or optimisation"],
+  "refactors": [
+    {
+      "title": "short name of the refactoring, for example 'Replace nested ifs with early returns'",
+      "line_number": <first line of the code to change, or null>,
+      "why": "1-2 sentences on why the new version is better",
+      "before": "the original code, copied exactly (at most 15 lines)",
+      "after": "the improved version in the same language (at most 15 lines)"
+    }
+  ],
   "findings": [
     {
       "line_number": <line number from the numbered code, or null if it applies to the whole file>,
@@ -25,7 +34,7 @@ Reply with ONE JSON object and nothing else (no markdown, no code fences):
     }
   ]
 }
-Return at most 10 findings. Use the line numbers exactly as shown.`
+Return at most 10 findings. REFACTORS: whenever the code has a loop, condition, function or block that could be written more clearly, safely or simply (for example var to const/let, nested ifs to early returns, a manual loop to map/filter/reduce, repeated code to a helper), give 1 to 3 refactors. Return an empty list only when the code is already clean or very small. Each "after" must be correct, behave the same as "before" and be clearly better; "before" must be copied exactly from the code. Use the line numbers exactly as shown.`
 
 import { languageLabel } from '../lib/languages.js'
 
