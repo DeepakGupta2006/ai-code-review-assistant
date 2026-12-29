@@ -69,6 +69,11 @@ Sample inputs are in `docs/samples/`.
 | LB-01 | Leaderboard is opt-in | New account, run 3 reviews, open Leaderboard | You are not listed until "Show me on the leaderboard" is switched on in Profile | `leaderboard.test.js` |
 | LB-02 | Leaderboard ranking | Opt in with 3+ reviews (6+ for Most improved) | You appear with your name, average and review count. Your row says "you". No email or code is shown | `leaderboard.test.js`, `day17.test.jsx` |
 
+| ADM-01 | Admin link | Log in as a normal user, then as an admin | Only the admin sees "Admin" in the menu | `admin.test.jsx` |
+| ADM-02 | Admin is protected | As a normal user, call `GET /api/admin/overview` or open `/admin` | `403 Admins only`. No numbers are shown | `admin.test.js` |
+| ADM-03 | Cannot make yourself admin | `PATCH /api/profile` with `is_admin: true` | Ignored. Still not an admin | `admin.test.js` |
+| ADM-04 | Admin numbers | Open Admin as an admin | Tiles, language/severity/per-day bars and a users table. No code is shown | `admin.test.js`, `admin.test.jsx` |
+
 ## 5. History dashboard
 
 | ID | Test | Steps | Expected result | Automated |
