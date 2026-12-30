@@ -133,12 +133,13 @@ function ReportView({ review, onChange }) {
       />
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
-        <div>
+        {/* min-w-0 lets a column be narrower than its widest line of code, so a long line scrolls inside the code box instead of widening the whole page on a phone */}
+        <div className="min-w-0">
           <h2 className="mb-3 text-lg font-semibold">Code</h2>
           <CodeViewer code={review.code} language={review.language} findings={visible} selected={selected} />
         </div>
 
-        <div>
+        <div className="min-w-0">
           <AiPanel ai={review.ai} running={aiRunning} disabled={docsRunning} error={aiError} onRun={runAi} />
 
           <h2 id="findings" className="mb-3 scroll-mt-4 text-lg font-semibold">
