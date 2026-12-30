@@ -48,7 +48,7 @@ flowchart LR
 
 | Part | Technology |
 |------|-----------|
-| Frontend | React 19, Vite, Tailwind CSS 4 (custom "Midnight and Mint" palette), React Router, Monaco editor, react-markdown |
+| Frontend | React 19, Vite, Tailwind CSS 4 (custom "Seaside and Sand" palette), React Router, Monaco editor, react-markdown |
 | Backend | Node 22, Express 5, Multer (uploads), Zod (validation), express-rate-limit |
 | Database and auth | Supabase (PostgreSQL and Supabase Auth) |
 | Analysis | ESLint, Prettier, jscpd, espree, Pylint, Bandit, Python `ast`, cppcheck, typescript-eslint |
