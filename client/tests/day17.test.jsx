@@ -105,12 +105,12 @@ describe('profile email notifications', () => {
     expect(api).toHaveBeenLastCalledWith('/api/profile/test-email', { method: 'POST' })
     expect(await screen.findByText(/Test email sent to a@x.com/)).toBeTruthy()
   })
-  it('is switched off and explained when the server has no email set up', async () => {
+  it('hides the email section when the server has no email set up', async () => {
     api.mockResolvedValueOnce({ name: 'Asha', email: 'a@x.com', mail_available: false })
     render(<Profile />)
-    const box = await screen.findByRole('checkbox', { name: /email me when a review is finished/i })
-    expect(box.disabled).toBe(true)
-    expect(screen.getByText(/email is not set up on the server/)).toBeTruthy()
+    await screen.findByText('Profile')
+    expect(screen.queryByRole('checkbox', { name: /email me when a review is finished/i })).toBeNull()
+    expect(screen.queryByText(/email is not set up on the server/)).toBeNull()
     expect(screen.queryByRole('button', { name: 'Send me a test email' })).toBeNull()
   })
   it('shows a clear message when the test email fails', async () => {
