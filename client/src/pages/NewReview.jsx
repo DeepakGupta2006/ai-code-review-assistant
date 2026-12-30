@@ -5,6 +5,8 @@ import { api } from '../lib/api'
 import { samples } from '../lib/samples'
 import { LANGUAGES } from '../lib/languages'
 import { defineMidnight, monacoTheme } from '../lib/monaco'
+import { useEditorFallback } from '../lib/editorMode'
+import { PlainCodeInput } from '../components/PlainCode'
 import { useTheme } from '../lib/theme'
 import FileUpload from '../components/FileUpload'
 import { useDocumentTitle } from '../lib/title'
@@ -15,6 +17,7 @@ export default function NewReview() {
   const navigate = useNavigate()
   useDocumentTitle('New review')
   const [theme] = useTheme()
+  const { plain, markLoaded } = useEditorFallback()
   const [mode, setMode] = useState('paste')
   const [projectName, setProjectName] = useState('')
   const [language, setLanguage] = useState('javascript')
@@ -108,6 +111,9 @@ export default function NewReview() {
         {mode === 'paste' ? (
           <>
             <div className="overflow-hidden rounded-md border border-line">
+              {plain ? (
+                <PlainCodeInput value={code} onChange={setCode} />
+              ) : (
               <Editor
                 height="55vh"
                 language={language}
@@ -115,8 +121,10 @@ export default function NewReview() {
                 value={code}
                 onChange={(v) => setCode(v ?? '')}
                 beforeMount={defineMidnight}
+                onMount={markLoaded}
                 options={{ minimap: { enabled: false }, fontSize: 14, scrollBeyondLastLine: false, automaticLayout: true }}
               />
+              )}
             </div>
             <div className="flex flex-wrap items-center gap-4">
               <button
