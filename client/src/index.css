@@ -2,18 +2,18 @@
 
 /* Project colour palette: change colours here and the whole app updates */
 @theme {
-  --color-base: #0b1020;      /* page background */
-  --color-surface: #131a2e;   /* cards, sidebar */
-  --color-raised: #1b2440;    /* inputs, hover */
-  --color-line: #263154;      /* borders */
-  --color-ink: #e8ecf8;       /* main text */
-  --color-muted: #93a0c4;     /* secondary text */
-  --color-brand: #35d0ba;     /* buttons, active items, links */
-  --color-brand-strong: #22b5a0; /* button hover */
-  --color-on-brand: #06121a;  /* text on brand colour */
-  --color-accent: #f5b84b;    /* messages and warnings */
+  --color-base: #0d2224;      /* page background */
+  --color-surface: #123033;   /* cards, sidebar */
+  --color-raised: #1c4144;    /* inputs, hover */
+  --color-line: #2c5f62;      /* borders */
+  --color-ink: #f2ebe5;       /* main text */
+  --color-muted: #b4cdc6;     /* secondary text */
+  --color-brand: #90baab;     /* buttons, active items, links */
+  --color-brand-strong: #7aa898; /* button hover */
+  --color-on-brand: #0d2224;  /* text on brand colour */
+  --color-accent: #e1c7ba;    /* messages and warnings */
   --color-danger: #ff6b6b;    /* errors, critical findings */
-  --color-control: #66749c;   /* borders of inputs and selects (3:1 contrast, so they can be seen) */
+  --color-control: #5f9a98;   /* borders of inputs and selects (3:1 contrast, so they can be seen) */
 }
 
 html {
